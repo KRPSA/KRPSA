@@ -1,0 +1,51 @@
+/* Korea shooter ranking page: built at deploy time from ipscelo.com data. */
+.ranking{padding-top:46px;padding-bottom:90px}
+.ranking-tabs{display:inline-flex;max-width:100%;overflow-x:auto;gap:4px;padding:4px;border:1px solid #d6dde5;border-radius:999px;background:#f4f6f8;margin-bottom:34px}
+.ranking-tabs button{border:0;background:none;padding:10px 20px;white-space:nowrap;border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:#56677b;cursor:pointer}
+.ranking-tabs button[aria-selected=true]{background:#1c3558;color:#fff}
+.ranking-tabs button:focus-visible{outline:2px solid #1c3558;outline-offset:2px}
+.ranking-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;padding-bottom:24px;border-bottom:1px solid #dce2e9}
+.ranking .ranking-intro h2,.ranking .ranking-soon h2{font-size:24px;letter-spacing:-.7px;line-height:1.4;margin:0}
+.ranking-intro p{font-size:14px;line-height:1.8;color:#5f6b78;margin:8px 0 0;max-width:640px}
+.ranking-updated{font-size:12px;color:#647182;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ranking-divisions{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.ranking-divisions a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #d6dde5;border-radius:999px;font-size:13px;font-weight:600;color:#263d5c}
+.ranking-divisions a:hover{border-color:#1c3558;background:#f2f5f8}
+.ranking-divisions small{font-size:11px;font-weight:500;color:#6b7888}
+.ranking-division{padding-top:38px;scroll-margin-top:90px}
+.ranking-division-heading{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:14px}
+.ranking-division-heading h3{font-size:21px;letter-spacing:-.5px;margin:0}
+.ranking-division-heading span{font-size:12px;color:#647182}
+.ranking-table-wrap{overflow-x:auto;border-top:2px solid #1c3558}
+.ranking-table{width:100%;border-collapse:collapse;font-size:15px}
+.ranking-table th{font-size:11px;font-weight:600;letter-spacing:.6px;color:#647182;text-align:left;padding:12px 14px;border-bottom:1px solid #dce2e9;white-space:nowrap}
+.ranking-table td{padding:15px 14px;border-bottom:1px solid #e6eaef;color:#263241;white-space:nowrap}
+.ranking-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.ranking-place{width:56px;font-weight:700;font-variant-numeric:tabular-nums;color:#1c3558}
+.ranking-name{font-weight:600;white-space:normal}
+.ranking-rating{font-weight:700;color:#14243a}
+.ranking-podium .ranking-place{color:var(--red)}
+.ranking-podium--1{background:#f7f9fb}
+.ranking-link{text-align:right;width:90px}
+.ranking-link a{font-size:12px;color:#23598b}
+.ranking-link a:hover{text-decoration:underline;text-underline-offset:4px}
+.ranking-table tbody tr:hover{background:#f2f5f8}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ranking-notes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px}
+.ranking-notes>div{padding:26px 28px;background:#f4f6f8;border-radius:8px}
+.ranking-notes .section-label{font-size:10px;letter-spacing:1.6px;margin-bottom:10px;color:#52677f}
+.ranking-notes p{font-size:13px;line-height:1.85;color:#56657a;margin:0 0 12px}
+.ranking-notes .inline-link{font-size:13px}
+.ranking-soon{padding:56px 40px;background:#f4f6f8;border-radius:8px;text-align:center}
+.ranking-soon .section-label{font-size:10px;letter-spacing:1.8px;color:#52677f}
+.ranking .ranking-soon h2{margin:14px 0 10px}
+.ranking-soon p{font-size:14px;line-height:1.8;color:#5f6b78;margin:0 auto;max-width:520px}
+.ranking-panel[hidden]{display:none}
+@media (max-width:700px){
+  .ranking-intro{flex-direction:column;align-items:flex-start;gap:12px}
+  .ranking-table{font-size:14px}
+  .ranking-table th,.ranking-table td{padding:13px 8px}
+  .ranking-optional{display:none}
+  .ranking-notes{grid-template-columns:1fr}
+  .ranking-soon{padding:40px 22px}
+}

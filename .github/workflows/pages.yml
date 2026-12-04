@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Daily at 06:30 KST. The build asks ipscelo.com whether a new Elo run has
+  # happened and fetches the Korea ranking only then (operator's request).
+  schedule:
+    - cron: '30 21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -29,6 +33,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          IPSCELO_REFRESH: '1'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
