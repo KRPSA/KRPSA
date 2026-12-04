@@ -1,7 +1,8 @@
 /* Korea shooter ranking page: built at deploy time from ipscelo.com data. */
 .ranking{padding-top:46px;padding-bottom:90px}
-/* KRPSA crest sits faintly behind the hero, taller than the band so it bleeds off the edges. */
-.ranking-hero-logo{position:absolute;right:max(24px,calc(50% - 600px));top:50%;height:150%;width:auto;transform:translateY(-50%) rotate(-8deg);opacity:.11;pointer-events:none;user-select:none;z-index:0}
+/* KRPSA crest sits faintly behind the hero, taller than the band so it bleeds off the edges.
+   Drawn in CSS, not markup, so the page layout never depends on this file having loaded. */
+.ranking-hero::before{content:"";position:absolute;right:max(24px,calc(50% - 600px));top:50%;height:150%;aspect-ratio:1252/1585;background:url(assets/krpsa-logo.png) center/contain no-repeat;transform:translateY(-50%) rotate(-8deg);opacity:.11;pointer-events:none;z-index:0}
 .ranking-tabs{display:inline-flex;max-width:100%;overflow-x:auto;gap:4px;padding:4px;border:1px solid #d6dde5;border-radius:999px;background:#f4f6f8;margin-bottom:34px}
 .ranking-tabs button{border:0;background:none;padding:10px 20px;white-space:nowrap;border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:#56677b;cursor:pointer}
 .ranking-tabs button[aria-selected=true]{background:#1c3558;color:#fff}
@@ -44,7 +45,7 @@
 .ranking-soon p{font-size:14px;line-height:1.8;color:#5f6b78;margin:0 auto;max-width:520px}
 .ranking-panel[hidden]{display:none}
 @media (max-width:700px){
-  .ranking-hero-logo{right:-60px;height:125%;opacity:.08}
+  .ranking-hero::before{right:-60px;height:125%;opacity:.08}
   .ranking-intro{flex-direction:column;align-items:flex-start;gap:12px}
   .ranking-table{font-size:14px}
   .ranking-table th,.ranking-table td{padding:13px 8px}

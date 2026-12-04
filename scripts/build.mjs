@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -218,13 +219,31 @@ export function rankingPage(homepage, snapshot) {
     title: '한국 슈터 랭킹 — KRPSA', titleEn: 'Korea Shooter Ranking — KRPSA',
     description: 'IPSC 국제대회와 국내 매치 성적으로 계산한 한국 실용사격 선수 랭킹입니다.',
     descriptionEn: 'Korean practical shooters ranked on IPSC international matches and matches in Korea.',
-    content: `<section class="announcement-hero ranking-hero"><img class="ranking-hero-logo" src="../assets/krpsa-logo.png" alt="" aria-hidden="true" /><div class="wrap"><a class="announcement-back" href="../" ${translation('← 홈으로', '← Back to home')}>← 홈으로</a><span class="section-label">KOREA SHOOTER RANKING</span><h1 ${translation('한국 슈터 랭킹.\n세계에서, 그리고 국내에서.', 'Korea Shooter Ranking.\nAbroad and at home.')}>한국 슈터 랭킹.\n세계에서, 그리고 국내에서.</h1><p ${translation('IPSC 국제대회와 국내 매치에서 쌓은 한국 선수들의 기록을 디비전별로 소개합니다.', 'Korean shooters, division by division, rated on their results at IPSC international matches and at matches in Korea.')}>IPSC 국제대회와 국내 매치에서 쌓은 한국 선수들의 기록을 디비전별로 소개합니다.</p></div></section>
+    content: `<section class="announcement-hero ranking-hero"><div class="wrap"><a class="announcement-back" href="../" ${translation('← 홈으로', '← Back to home')}>← 홈으로</a><span class="section-label">KOREA SHOOTER RANKING</span><h1 ${translation('한국 슈터 랭킹.\n세계에서, 그리고 국내에서.', 'Korea Shooter Ranking.\nAbroad and at home.')}>한국 슈터 랭킹.\n세계에서, 그리고 국내에서.</h1><p ${translation('IPSC 국제대회와 국내 매치에서 쌓은 한국 선수들의 기록을 디비전별로 소개합니다.', 'Korean shooters, division by division, rated on their results at IPSC international matches and at matches in Korea.')}>IPSC 국제대회와 국내 매치에서 쌓은 한국 선수들의 기록을 디비전별로 소개합니다.</p></div></section>
 <section class="ranking wrap" aria-label="랭킹" data-aria-ko="랭킹" data-aria-en="Ranking"><div class="ranking-tabs" role="tablist" aria-label="종목" data-aria-ko="종목" data-aria-en="Discipline"><button type="button" role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true" ${translation('실탄 국제', 'International')}>실탄 국제</button><button type="button" role="tab" id="tab-local" aria-controls="panel-local" aria-selected="false" tabindex="-1" ${translation('실탄 국내', 'Domestic')}>실탄 국내</button><button type="button" role="tab" id="tab-air" aria-controls="panel-air" aria-selected="false" tabindex="-1" ${translation('액션에어', 'Action Air')}>액션에어</button></div>
 <div class="ranking-panel" id="panel-live" role="tabpanel" aria-labelledby="tab-live"><div class="ranking-intro"><div><h2 ${translation('실탄 국제 랭킹', 'International live-fire ranking')}>실탄 국제 랭킹</h2><p ${translation('IPSC 레벨 3 이상의 국제 대회 성적을 취득한 대한민국 선수의 국제 ELO 레이팅입니다.', 'International Elo ratings of Korean shooters with results at IPSC Level III and higher matches.')}>IPSC 레벨 3 이상의 국제 대회 성적을 취득한 대한민국 선수의 국제 ELO 레이팅입니다.</p></div>${updatedKo ? `<span class="ranking-updated" ${translation(updatedKo, updatedEn)}>${escapeHtml(updatedKo)}</span>` : ''}</div>${divisions.length ? `<nav class="ranking-divisions" aria-label="디비전" data-aria-ko="디비전" data-aria-en="Divisions">${chips}</nav>${tables}` : empty}
 <aside class="ranking-notes"><div><span class="section-label">DATA</span><p ${translation('IPSCELO.COM과의 협업을 통해 계산된 레이팅입니다. IPSC 레벨 3 이상의 국제 대회 결과만 반영되며, 한 디비전에서 최소 3회 이상의 유효한 대회 참가 및 성적 기록이 있어야 등재됩니다. 한국 선수가 없는 디비전은 표시되지 않습니다.', 'Ratings calculated in collaboration with ipscelo.com. Only IPSC Level III and higher international matches count, and a shooter needs valid results from at least three matches in a division to be listed. Divisions with no Korean shooters are not shown.')}>IPSCELO.COM과의 협업을 통해 계산된 레이팅입니다. IPSC 레벨 3 이상의 국제 대회 결과만 반영되며, 한 디비전에서 최소 3회 이상의 유효한 대회 참가 및 성적 기록이 있어야 등재됩니다. 한국 선수가 없는 디비전은 표시되지 않습니다.</p><a class="inline-link" href="https://ipscelo.com/" target="_blank" rel="noopener">ipscelo.com ↗</a></div><div><span class="section-label">CORRECTIONS</span><p ${translation('이름·결과 정정은 matchresults@ipscelo.com 으로 문의. 이 페이지에서 본인 기록 게시를 희망하지 않을 경우 Regional Director에게 요청 바랍니다.', 'For corrections to a name or result, contact matchresults@ipscelo.com. If you would rather not have your results shown on this page, please ask the Regional Director.')}>이름·결과 정정은 matchresults@ipscelo.com 으로 문의. 이 페이지에서 본인 기록 게시를 희망하지 않을 경우 Regional Director에게 요청 바랍니다.</p><a class="inline-link" href="mailto:matchresults@ipscelo.com">matchresults@ipscelo.com ↗</a></div></aside></div>
 <div class="ranking-panel" id="panel-local" role="tabpanel" aria-labelledby="tab-local"><div class="ranking-soon"><span class="section-label">COMING SOON</span><h2 ${translation('실탄 국내 랭킹을 준비하고 있습니다.', 'The domestic live-fire ranking is on its way.')}>실탄 국내 랭킹을 준비하고 있습니다.</h2><p ${translation('국내 공식 실탄 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.', 'KRPSA will publish its own rating here, based on the results of official live-fire matches in Korea. The more local matches you shoot, the more your ranking builds.')}>국내 공식 실탄 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.</p></div></div>
 <div class="ranking-panel" id="panel-air" role="tabpanel" aria-labelledby="tab-air"><div class="ranking-soon"><span class="section-label">COMING SOON</span><h2 ${translation('액션에어 랭킹을 준비하고 있습니다.', 'The Action Air ranking is on its way.')}>액션에어 랭킹을 준비하고 있습니다.</h2><p ${translation('KRPSA 공식 액션에어 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.', 'KRPSA will publish its own rating here, based on the results of official KRPSA Action Air matches. The more local matches you shoot, the more your ranking builds.')}>KRPSA 공식 액션에어 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.</p></div></div></section>`,
   });
+}
+
+// Stylesheets and scripts get a content hash in their URL so a browser or CDN
+// never pairs a new page with an older cached file (Pages caches for 10 minutes).
+const VERSIONED_ASSETS = ['style.css', 'announcements.css', 'ranking.css', 'app.js', 'ranking.js', 'reel.js'];
+
+async function assetVersions(root) {
+  const versions = {};
+  for (const name of VERSIONED_ASSETS) {
+    try { versions[name] = createHash('sha256').update(await readFile(path.join(root, name))).digest('hex').slice(0, 10); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  return versions;
+}
+
+export function versionAssets(html, versions) {
+  return html.replace(/((?:href|src)=")((?:\.\.\/)*)([a-z-]+\.(?:css|js))"/g,
+    (match, attribute, prefix, name) => (versions[name] ? `${attribute}${prefix}${name}?v=${versions[name]}"` : match));
 }
 
 async function loadRanking(root) {
@@ -244,6 +263,8 @@ export async function buildSite(root = ROOT) {
   const details = announcements.map((announcement) => [announcement.slug, detailPage(homepage, announcement, announcements)]);
   const ranking = await loadRanking(root);
   const rankingHtml = rankingPage(homepage, ranking);
+  const versions = await assetVersions(root);
+  const stamp = (html) => versionAssets(html, versions);
   const dist = path.join(root, 'dist');
   await rm(dist, { recursive: true, force: true });
   await mkdir(path.join(dist, 'announcements'), { recursive: true });
@@ -260,14 +281,14 @@ export async function buildSite(root = ROOT) {
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   await writeFile(path.join(dist, '.nojekyll'), '');
-  await writeFile(path.join(dist, 'index.html'), home);
-  await writeFile(path.join(dist, 'announcements', 'index.html'), list);
-  await writeFile(path.join(dist, 'ranking', 'index.html'), rankingHtml);
+  await writeFile(path.join(dist, 'index.html'), stamp(home));
+  await writeFile(path.join(dist, 'announcements', 'index.html'), stamp(list));
+  await writeFile(path.join(dist, 'ranking', 'index.html'), stamp(rankingHtml));
   // The next deploy compares against this copy, so unchanged data costs ipscelo no ranking requests.
   await writeFile(path.join(dist, 'data', 'ipscelo-korea.json'), `${JSON.stringify(ranking, null, 2)}\n`);
   for (const [slug, html] of details) {
     await mkdir(path.join(dist, 'announcements', slug), { recursive: true });
-    await writeFile(path.join(dist, 'announcements', slug, 'index.html'), html);
+    await writeFile(path.join(dist, 'announcements', slug, 'index.html'), stamp(html));
   }
   return { count: announcements.length, dist };
 }

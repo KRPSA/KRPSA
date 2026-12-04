@@ -193,7 +193,8 @@ test('full build creates latest three, complete archive, detail pages and correc
   assert.match(detail, /href="\.\.\/\.\.\/#training"/);
   assert.match(detail, /<image href="\.\.\/\.\.\/assets\/logo.png"/);
   assert.match(detail, /href="\.\.\/\.\.\/announcements\/" aria-current="page"/);
-  assert.match(detail, /src="\.\.\/\.\.\/app.js"/);
+  assert.match(detail, /src="\.\.\/\.\.\/app.js\?v=[0-9a-f]{10}"/);
+  assert.match(home + archive, /href="(?:\.\.\/)?style.css\?v=[0-9a-f]{10}"/);
   assert.match(detail, /href="https:\/\/example.com\/"/);
   assert.match(detail, /class="back-top" href="#"/);
   assert.match(detail, /data-title-ko="Notice 4 — KRPSA"/);

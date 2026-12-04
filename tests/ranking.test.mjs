@@ -119,3 +119,15 @@ test('the ranking page has international, domestic and Action Air tabs', () => {
     assert.match(html, new RegExp(`id="panel-${id}" role="tabpanel"`));
   }
 });
+
+test('asset URLs carry a content hash and the hero crest is not markup', async () => {
+  const { versionAssets } = await import('../scripts/build.mjs');
+  const html = '<link rel="stylesheet" href="../ranking.css"><script src="../app.js" defer></script><img src="../assets/krpsa-logo.png"><a href="https://example.com/x.js">';
+  const out = versionAssets(html, { 'ranking.css': 'abc1234567', 'app.js': 'def7654321' });
+  assert.match(out, /href="\.\.\/ranking\.css\?v=abc1234567"/);
+  assert.match(out, /src="\.\.\/app\.js\?v=def7654321"/);
+  assert.match(out, /src="\.\.\/assets\/krpsa-logo\.png"/);
+  assert.match(out, /href="https:\/\/example\.com\/x\.js"/);
+  const page = rankingPage('<!doctype html><html><head></head><body><header class="header"><nav></nav></header><main></main><footer></footer></body></html>', { divisions: [] });
+  assert.doesNotMatch(page, /ranking-hero-logo|<img[^>]*krpsa-logo/);
+});
