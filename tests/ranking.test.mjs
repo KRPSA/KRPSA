@@ -111,3 +111,11 @@ test('the build writes the ranking page and its data copy without network access
 test('the repository snapshot is valid', async () => {
   validateSnapshot(JSON.parse(await readFile(new URL('../data/ipscelo-korea.json', import.meta.url), 'utf8')));
 });
+
+test('the ranking page has international, domestic and Action Air tabs', () => {
+  const html = rankingPage('<header class="header"><nav><a href="ranking/">Ranking</a></nav></header><footer></footer>', { lastElo: null, divisions: [] });
+  for (const id of ['live', 'local', 'air']) {
+    assert.match(html, new RegExp(`id="tab-${id}" aria-controls="panel-${id}"`));
+    assert.match(html, new RegExp(`id="panel-${id}" role="tabpanel"`));
+  }
+});
