@@ -1,10 +1,8 @@
 /* Korea shooter ranking page: built at deploy time from ipscelo.com data. */
 .ranking{padding-top:46px;padding-bottom:90px}
-/* KRPSA crest sits faintly behind the hero, taller than the band so it bleeds off the edges.
+/* KRPSA crest sits faintly behind the hero heading on the left, taller than the band so it bleeds off the edges.
    Drawn in CSS, not markup, so the page layout never depends on this file having loaded. */
-.ranking-hero::before{content:"";position:absolute;right:4vw;top:50%;height:140%;aspect-ratio:1252/1585;background:url(assets/krpsa-logo.png) center/contain no-repeat;transform:translateY(-50%);opacity:.09;pointer-events:none;z-index:1}
-/* Taegeuk wave: a red and a blue band sweeping across the hero, replacing the shared circle pattern. */
-.ranking-hero::after{left:0;right:0;top:0;bottom:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'><path fill='%23cd2e3a' d='M0,250 C300,150 620,140 900,215 C1150,280 1300,250 1440,180 L1440,225 C1300,295 1150,325 900,262 C620,190 300,200 0,298 Z'/><path fill='%233a64c8' d='M0,298 C300,200 620,190 900,262 C1150,325 1300,295 1440,225 L1440,270 C1300,340 1150,370 900,309 C620,240 300,250 0,346 Z'/></svg>") center/100% 100% no-repeat;opacity:.22;z-index:0}
+.ranking-hero::before{content:"";position:absolute;left:max(0px,calc(50% - 660px));top:50%;height:140%;aspect-ratio:1252/1585;background:url(assets/krpsa-logo.png) center/contain no-repeat;transform:translateY(-50%);opacity:.09;pointer-events:none;z-index:0}
 .ranking-tabs{display:inline-flex;max-width:100%;overflow-x:auto;gap:4px;padding:4px;border:1px solid #d6dde5;border-radius:999px;background:#f4f6f8;margin-bottom:34px}
 .ranking-tabs button{border:0;background:none;padding:10px 20px;white-space:nowrap;border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:#56677b;cursor:pointer}
 .ranking-tabs button[aria-selected=true]{background:#1c3558;color:#fff}
@@ -47,7 +45,7 @@
 .ranking-soon p{font-size:14px;line-height:1.8;color:#5f6b78;margin:0 auto;max-width:520px}
 .ranking-panel[hidden]{display:none}
 @media (max-width:700px){
-  .ranking-hero::before{right:-110px;height:115%;opacity:.07}
+  .ranking-hero::before{left:-70px;height:115%;opacity:.07}
   .ranking-intro{flex-direction:column;align-items:flex-start;gap:12px}
   .ranking-table{font-size:14px}
   .ranking-table th,.ranking-table td{padding:13px 8px}
