@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import { isAlias, parseDocument, visit } from 'yaml';
+import { displayName, profileUrl, readSnapshot, refreshRanking } from './ipscelo.mjs';
 
 export const LATEST_START = '<!-- latest-announcements:start -->';
 export const LATEST_END = '<!-- latest-announcements:end -->';
@@ -133,30 +134,30 @@ export function injectLatest(homepage, announcements) {
   return `${homepage.slice(0, start + LATEST_START.length)}\n${renderList(announcements.slice(0, 3), { prefix: 'announcements/', latest: true })}\n${homepage.slice(end)}`;
 }
 
-function sharedMarkup(homepage, tag, rootPrefix) {
+function sharedMarkup(homepage, tag, rootPrefix, current = 'announcements/') {
   const markup = homepage.match(new RegExp(`<${tag}\\b[\\s\\S]*?<\\/${tag}>`))?.[0];
   if (!markup) throw new Error(`index.html must contain a shared ${tag}`);
   return markup.replace(/<[a-z][^>]*>/gi, (element) => {
     const isBackTop = /class="[^"]*\bback-top\b/.test(element);
-    const isAnnouncements = /href="(?:\.\/)?announcements\/?"/.test(element);
+    const isCurrent = element.match(/\bhref="(?:\.\/)?([^"#]*)"/)?.[1]?.replace(/\/?$/, '/') === current;
     let rewritten = element.replace(/\b(href|src)="([^"]*)"/g, (_match, attribute, url) => {
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url) || !url || (isBackTop && url === '#')) return `${attribute}="${url}"`;
       const relative = url === '#' ? '' : url.replace(/^\/?(?:\.\/)?/, '');
       return `${attribute}="${rootPrefix}${relative}"`;
     });
-    if (isAnnouncements) rewritten = rewritten.replace(/>$/, ' aria-current="page">');
+    if (isCurrent) rewritten = rewritten.replace(/>$/, ' aria-current="page">');
     return rewritten;
   });
 }
 
-function pageDocument({ homepage, rootPrefix, title, titleEn, description, descriptionEn = description, content }) {
+function pageDocument({ homepage, rootPrefix, title, titleEn, description, descriptionEn = description, content, current = 'announcements/', stylesheet = '', bodyClass = 'announcement-page', script = '' }) {
   return `<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="theme-color" content="#111317"><link rel="icon" type="image/png" href="${rootPrefix}assets/krpsa-logo.png"><link rel="stylesheet" href="${rootPrefix}style.css"><link rel="stylesheet" href="${rootPrefix}announcements.css"><script src="${rootPrefix}app.js" defer></script></head>
-<body class="announcement-page" data-title-ko="${escapeHtml(title)}" data-title-en="${escapeHtml(titleEn)}" data-description-ko="${escapeHtml(description)}" data-description-en="${escapeHtml(descriptionEn)}">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="theme-color" content="#111317"><link rel="icon" type="image/png" href="${rootPrefix}assets/krpsa-logo.png"><link rel="stylesheet" href="${rootPrefix}style.css"><link rel="stylesheet" href="${rootPrefix}announcements.css">${stylesheet ? `<link rel="stylesheet" href="${rootPrefix}${stylesheet}">` : ''}<script src="${rootPrefix}app.js" defer></script>${script ? `<script src="${rootPrefix}${script}" defer></script>` : ''}</head>
+<body class="${bodyClass}" data-title-ko="${escapeHtml(title)}" data-title-en="${escapeHtml(titleEn)}" data-description-ko="${escapeHtml(description)}" data-description-en="${escapeHtml(descriptionEn)}">
 <a href="#main" class="skip" data-i18n="skip">본문으로 이동</a>
-${sharedMarkup(homepage, 'header', rootPrefix)}
+${sharedMarkup(homepage, 'header', rootPrefix, current)}
 <main id="main">${content}</main>
-${sharedMarkup(homepage, 'footer', rootPrefix)}
+${sharedMarkup(homepage, 'footer', rootPrefix, current)}
 </body></html>\n`;
 }
 
@@ -187,6 +188,43 @@ function detailPage(homepage, announcement, announcements) {
   });
 }
 
+function koreaDate(value) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return null;
+  return new Date(date.getTime() + 9 * 3600_000).toISOString().slice(0, 10).replaceAll('-', '.');
+}
+
+export function rankingPage(homepage, snapshot) {
+  const divisions = snapshot.divisions.filter((division) => division.rows.length);
+  const updated = koreaDate(snapshot.fetchedAt);
+  const eloRun = snapshot.lastElo ? koreaDate(snapshot.lastElo * 1000) : null;
+  const number = (value) => value.toLocaleString('en-US');
+  const chips = divisions.map((division) => `<a href="#division-${division.id}"><span>${escapeHtml(division.name)}</span><small ${translation(`${division.rows.length}명`, `${division.rows.length}`)}>${division.rows.length}명</small></a>`).join('');
+  const tables = divisions.map((division) => `<section class="ranking-division" id="division-${division.id}" aria-labelledby="division-${division.id}-title"><div class="ranking-division-heading"><h3 id="division-${division.id}-title">${escapeHtml(division.name)}</h3><span ${translation(`한국 선수 ${division.rows.length}명`, `${division.rows.length} Korean shooter${division.rows.length === 1 ? '' : 's'}`)}>한국 선수 ${division.rows.length}명</span></div><div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th scope="col" ${translation('순위', 'Rank')}>순위</th><th scope="col" ${translation('이름', 'Name')}>이름</th><th scope="col" class="num" ${translation('레이팅', 'Rating')}>레이팅</th><th scope="col" class="num ranking-optional" ${translation('세계 순위', 'World rank')}>세계 순위</th><th scope="col" class="num ranking-optional" ${translation('반영 대회', 'Matches')}>반영 대회</th><th scope="col"><span class="visually-hidden" ${translation('ipscelo 프로필', 'ipscelo profile')}>ipscelo 프로필</span></th></tr></thead><tbody>${division.rows.map((row) => `<tr${row.place <= 3 ? ` class="ranking-podium ranking-podium--${row.place}"` : ''}><td class="ranking-place">${row.place}</td><td class="ranking-name">${escapeHtml(displayName(row))}</td><td class="num ranking-rating">${number(row.rating)}</td><td class="num ranking-optional">${number(row.worldRank)}</td><td class="num ranking-optional">${row.matches}</td><td class="ranking-link"><a href="${escapeHtml(profileUrl(row, division.id))}" target="_blank" rel="noopener" aria-label="${escapeHtml(displayName(row))} ipscelo profile">ipscelo ↗</a></td></tr>`).join('')}</tbody></table></div></section>`).join('');
+  const empty = `<div class="announcement-empty"><span class="announcement-empty-mark" aria-hidden="true">↗</span><p ${translation('랭킹 데이터를 준비하고 있습니다.', 'The ranking is being prepared.')}>랭킹 데이터를 준비하고 있습니다.</p></div>`;
+  const updatedKo = [updated && `${updated} 갱신`, eloRun && `ipscelo 계산 ${eloRun}`].filter(Boolean).join(' · ');
+  const updatedEn = [updated && `Updated ${updated}`, eloRun && `ipscelo run ${eloRun}`].filter(Boolean).join(' · ');
+  return pageDocument({
+    homepage, rootPrefix: '../', current: 'ranking/', stylesheet: 'ranking.css', bodyClass: 'announcement-page ranking-page', script: 'ranking.js',
+    title: '한국 슈터 랭킹 — KRPSA', titleEn: 'Korea Shooter Ranking — KRPSA',
+    description: 'IPSC 레벨 3 이상 국제대회 성적으로 계산한 한국 실용사격 선수 랭킹입니다.',
+    descriptionEn: 'Korean practical shooters ranked on IPSC Level III and higher international matches.',
+    content: `<section class="announcement-hero ranking-hero"><div class="wrap"><a class="announcement-back" href="../" ${translation('← 홈으로', '← Back to home')}>← 홈으로</a><span class="section-label">KOREA SHOOTER RANKING</span><h1 ${translation('한국 슈터 랭킹.\n국제 무대의 기록으로.', 'Korea Shooter Ranking.\nMeasured on the world stage.')}>한국 슈터 랭킹.\n국제 무대의 기록으로.</h1><p ${translation('IPSC 국제대회에서 쌓은 한국 선수들의 기록을 디비전별로 소개합니다.', 'Korean shooters, division by division, rated on their results at IPSC international matches.')}>IPSC 국제대회에서 쌓은 한국 선수들의 기록을 디비전별로 소개합니다.</p></div></section>
+<section class="ranking wrap" aria-label="랭킹" data-aria-ko="랭킹" data-aria-en="Ranking"><div class="ranking-tabs" role="tablist" aria-label="종목" data-aria-ko="종목" data-aria-en="Discipline"><button type="button" role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true" ${translation('실탄', 'Live fire')}>실탄</button><button type="button" role="tab" id="tab-air" aria-controls="panel-air" aria-selected="false" tabindex="-1" ${translation('액션에어', 'Action Air')}>액션에어</button></div>
+<div class="ranking-panel" id="panel-live" role="tabpanel" aria-labelledby="tab-live"><div class="ranking-intro"><div><h2 ${translation('IPSC 레벨 3 이상 국제대회 기준', 'Based on IPSC Level III and higher matches')}>IPSC 레벨 3 이상 국제대회 기준</h2><p ${translation('ipscelo.com이 국제대회 결과로 계산한 Elo 레이팅을 그대로 옮기고, 한국 선수끼리의 순위로 보여줍니다.', 'The Elo ratings that ipscelo.com calculates from international match results, shown unchanged and ranked among Korean shooters.')}>ipscelo.com이 국제대회 결과로 계산한 Elo 레이팅을 그대로 옮기고, 한국 선수끼리의 순위로 보여줍니다.</p></div>${updatedKo ? `<span class="ranking-updated" ${translation(updatedKo, updatedEn)}>${escapeHtml(updatedKo)}</span>` : ''}</div>${divisions.length ? `<nav class="ranking-divisions" aria-label="디비전" data-aria-ko="디비전" data-aria-en="Divisions">${chips}</nav>${tables}` : empty}
+<aside class="ranking-notes"><div><span class="section-label">DATA</span><p ${translation('레이팅 출처: ipscelo.com (운영자 허락을 받아 게시합니다). 레벨 3 이상 대회 결과만 반영되며, 한 디비전에서 3개 대회 이상 기록이 있어야 등재됩니다. 한국 선수가 없는 디비전은 표시하지 않습니다.', 'Ratings: ipscelo.com, published with the operator’s permission. Only Level III and higher matches count, and a shooter needs results from three such matches in a division to be listed. Divisions with no Korean shooters are not shown.')}>레이팅 출처: ipscelo.com (운영자 허락을 받아 게시합니다). 레벨 3 이상 대회 결과만 반영되며, 한 디비전에서 3개 대회 이상 기록이 있어야 등재됩니다. 한국 선수가 없는 디비전은 표시하지 않습니다.</p><a class="inline-link" href="https://ipscelo.com/" target="_blank" rel="noopener">ipscelo.com ↗</a></div><div><span class="section-label">CORRECTIONS</span><p ${translation('이름·결과 정정은 matchresults@ipscelo.com 으로 요청해 주세요. 이 페이지에서 본인 기록 게시를 원하지 않으면 카카오톡 ipsckorea로 알려 주세요. 확인 후 바로 내립니다.', 'For corrections to a name or result, write to matchresults@ipscelo.com. If you would rather not appear on this page, tell us on KakaoTalk (ipsckorea) and we will remove you.')}>이름·결과 정정은 matchresults@ipscelo.com 으로 요청해 주세요. 이 페이지에서 본인 기록 게시를 원하지 않으면 카카오톡 ipsckorea로 알려 주세요. 확인 후 바로 내립니다.</p><a class="inline-link" href="mailto:matchresults@ipscelo.com">matchresults@ipscelo.com ↗</a></div></aside></div>
+<div class="ranking-panel" id="panel-air" role="tabpanel" aria-labelledby="tab-air"><div class="ranking-soon"><span class="section-label">COMING SOON</span><h2 ${translation('액션에어 랭킹을 준비하고 있습니다.', 'The Action Air ranking is on its way.')}>액션에어 랭킹을 준비하고 있습니다.</h2><p ${translation('KRPSA 공식 액션에어 매치(레벨 1~2) 결과로 자체 레이팅을 계산해 이곳에 공개할 예정입니다.', 'We will rate shooters on the results of KRPSA’s official Action Air matches (Level I–II) and publish the ranking here.')}>KRPSA 공식 액션에어 매치(레벨 1~2) 결과로 자체 레이팅을 계산해 이곳에 공개할 예정입니다.</p></div></div></section>`,
+  });
+}
+
+async function loadRanking(root) {
+  const fallback = await readSnapshot(path.join(root, 'data', 'ipscelo-korea.json'));
+  if (process.env.IPSCELO_REFRESH !== '1') return fallback;
+  const { snapshot, how } = await refreshRanking({ fallback });
+  console.log(`Korea ranking: ${how}`);
+  return snapshot;
+}
+
 export async function buildSite(root = ROOT) {
   const homepage = await readFile(path.join(root, 'index.html'), 'utf8');
   const announcements = await readAnnouncements(path.join(root, 'announcements'));
@@ -194,10 +232,18 @@ export async function buildSite(root = ROOT) {
   const home = injectLatest(homepage, announcements);
   const list = listPage(homepage, announcements);
   const details = announcements.map((announcement) => [announcement.slug, detailPage(homepage, announcement, announcements)]);
+  const ranking = await loadRanking(root);
+  const rankingHtml = rankingPage(homepage, ranking);
   const dist = path.join(root, 'dist');
   await rm(dist, { recursive: true, force: true });
   await mkdir(path.join(dist, 'announcements'), { recursive: true });
+  await mkdir(path.join(dist, 'ranking'), { recursive: true });
+  await mkdir(path.join(dist, 'data'), { recursive: true });
   await Promise.all(['assets', 'style.css', 'announcements.css', 'app.js', 'reel.js'].map((name) => cp(path.join(root, name), path.join(dist, name), { recursive: true })));
+  for (const name of ['ranking.css', 'ranking.js']) {
+    try { await cp(path.join(root, name), path.join(dist, name)); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
   // Preserve a custom GitHub Pages domain and other existing public metadata.
   for (const name of ['CNAME', 'robots.txt', 'favicon.ico']) {
     try { await cp(path.join(root, name), path.join(dist, name)); }
@@ -206,6 +252,9 @@ export async function buildSite(root = ROOT) {
   await writeFile(path.join(dist, '.nojekyll'), '');
   await writeFile(path.join(dist, 'index.html'), home);
   await writeFile(path.join(dist, 'announcements', 'index.html'), list);
+  await writeFile(path.join(dist, 'ranking', 'index.html'), rankingHtml);
+  // The next deploy compares against this copy, so unchanged data costs ipscelo no ranking requests.
+  await writeFile(path.join(dist, 'data', 'ipscelo-korea.json'), `${JSON.stringify(ranking, null, 2)}\n`);
   for (const [slug, html] of details) {
     await mkdir(path.join(dist, 'announcements', slug), { recursive: true });
     await writeFile(path.join(dist, 'announcements', slug, 'index.html'), html);

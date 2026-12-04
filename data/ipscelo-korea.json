@@ -1,0 +1,25 @@
+{
+  "source": "https://ipscelo.com/",
+  "lastElo": null,
+  "fetchedAt": "2026-12-04T06:07:02Z",
+  "note": "Seed copy of the Korea Production ranking pasted from the ipscelo.com API on 2026-12-04. The deploy workflow replaces it with all handgun divisions.",
+  "divisions": [
+    {
+      "id": 4,
+      "name": "Production",
+      "rows": [
+        { "place": 1, "worldRank": 1978, "firstName": "Seunghwan", "lastName": "Oh", "rating": 1639, "matches": 3, "shooterId": 39073 },
+        { "place": 2, "worldRank": 2543, "firstName": "Won Sun", "lastName": "Jung", "rating": 1551, "matches": 12, "shooterId": 7951 },
+        { "place": 3, "worldRank": 3189, "firstName": "Kim", "lastName": "Tae Wuk", "rating": 1448, "matches": 3, "shooterId": 25435 },
+        { "place": 4, "worldRank": 3246, "firstName": "Hong-Jin", "lastName": "Na", "rating": 1439, "matches": 4, "shooterId": 5500 },
+        { "place": 5, "worldRank": 3844, "firstName": "Taehyun", "lastName": "Kang", "rating": 1352, "matches": 3, "shooterId": 40950 },
+        { "place": 6, "worldRank": 4677, "firstName": "Kim", "lastName": "Jun Ho", "rating": 1223, "matches": 3, "shooterId": 8024 },
+        { "place": 7, "worldRank": 4828, "firstName": "Seung-Jae", "lastName": "Lee", "rating": 1196, "matches": 3, "shooterId": 38730 },
+        { "place": 8, "worldRank": 4902, "firstName": "Jee-Young", "lastName": "Yang", "rating": 1181, "matches": 5, "shooterId": 5548 },
+        { "place": 9, "worldRank": 5323, "firstName": "Duk Yun", "lastName": "Cho", "rating": 1091, "matches": 3, "shooterId": 20672 },
+        { "place": 10, "worldRank": 5628, "firstName": "Minuk", "lastName": "Kim", "rating": 1003, "matches": 3, "shooterId": 38639 },
+        { "place": 11, "worldRank": 5774, "firstName": "Yongtae", "lastName": "Kim", "rating": 947, "matches": 2, "shooterId": 5565 }
+      ]
+    }
+  ]
+}

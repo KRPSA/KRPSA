@@ -60,6 +60,7 @@ const english = {
   resourcesTitle: "A world of competition.<br>Within reach.",
   resourceRules: "Official IPSC rule books",
   resourceCalendar: "International match calendar",
+  resourceRanking: "Korea shooter ranking",
   resourceResults: "Match information & results",
   contactTitle:
     'Your next challenge.<br><span class="muted">Starts with KRPSA.</span>',
@@ -141,6 +142,7 @@ Object.assign(english, {
   reelReplay: "Watch the IPSC film ▶",
 });
 Object.assign(english, {
+  navRanking: "Ranking",
   navAnnouncements: "Notices",
   latestTitle: "The latest.<br>From our community.",
   latestBody:
