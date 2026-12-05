@@ -1,25 +1,32 @@
 // Adds one ESS match export (.ess: a zip of JSON files) to data/local/live.csv
 // or data/local/air.csv.
 //
-//   npm run import-ess -- path/to/match.ess            add the match
+//   npm run import-ess -- path/to/match.ess            add one match
+//   npm run import-ess -- "D:\\folder\\of\\exports"      add every match in a folder
 //   npm run import-ess -- path/to/match.ess --replace  re-import a corrected export
 //
+// Matches already in the CSV are skipped, so the whole archive folder can be
+// imported again after new exports are added. Only handgun (live fire) and
+// Action Air handgun matches are ranked; Action Air PCC exports are skipped.
+//
 // Only what the ranking needs leaves the export: date, match name, level,
-// division, name, division match percentage and DQ. Contact details, birth
-// dates and other personal fields in shooters.json are never read out. The
-// IPSC member id is kept only as a short one-way hash, enough to link the same
-// shooter across matches without publishing the id itself.
+// division, name, division match percentage, DQ and region (country code).
+// Contact details, birth dates and other personal fields in shooters.json are
+// never read out. The IPSC member id is kept only as a short one-way hash,
+// enough to link the same shooter across matches without publishing the id.
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
-import { readResults } from './local-elo.mjs';
+import { LOCAL_DISCIPLINES, rateDiscipline, readResults } from './local-elo.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_ENTRY_BYTES = 20 * 1024 * 1024;
 const NEEDED = ['match.json', 'shooters.json', 'results.json'];
-const HEADER = 'date,match,level,division,shooter_id,name,percent,dq';
+const HEADER = 'date,match,level,division,shooter_id,name,percent,dq,region';
+// Registration slips seen in exports: a Korean shooter entered as North Korea.
+const REGION_FIXES = { PRK: 'KOR' };
 
 // Minimal zip reader (stored and deflate entries), enough for ESS exports.
 export function readZip(buffer) {
@@ -66,11 +73,20 @@ export function tidyName(given, family) {
 
 export const shooterKey = (memberId) => (memberId ? createHash('sha256').update(`krpsa-ranking:${String(memberId).trim().toUpperCase()}`).digest('hex').slice(0, 12) : '');
 
+const regionCode = (value) => {
+  const code = String(value ?? '').trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(code) ? REGION_FIXES[code] ?? code : '';
+};
+
+export class Unsupported extends Error {}
+
+// ESS firearm types seen so far: HDG Handgun, AAH Action Air Handgun, AAP Action Air PCC.
 function discipline(match) {
-  const type = `${match.firearmType?.name ?? ''} ${match.firearmType?.abbrev ?? ''}`;
-  if (/action air|\bAAH\b/i.test(type)) return 'air';
-  if (/^\s*handgun\b/i.test(type) || /\bHG\b/.test(type)) return 'live';
-  throw new Error(`unsupported firearm type "${type.trim()}": only handgun and Action Air matches are ranked`);
+  const abbrev = String(match.firearmType?.abbrev ?? '').toUpperCase();
+  const name = String(match.firearmType?.name ?? '');
+  if (abbrev === 'AAH' || /^action air handgun$/i.test(name)) return 'air';
+  if (abbrev === 'HDG' || /^handgun$/i.test(name)) return 'live';
+  throw new Unsupported(`firearm type "${name || abbrev}" is not ranked (only handgun and Action Air handgun matches are)`);
 }
 
 // Parsed export files → { discipline, rows } in the results CSV shape.
@@ -83,13 +99,14 @@ export function essToRows(files) {
   const shooters = new Map(parse('shooters.json').map((shooter) => [shooter.shooterId, shooter]));
   const results = parse('results.json');
   const date = String(match.dateStart ?? '').slice(0, 10);
-  const title = String(match.title ?? '').replace(/\s*\[Imported[^\]]*\]\s*$/i, '').trim();
+  const title = String(match.title ?? '').replace(/\s*\[Imported[^\]]*\]\s*$/i, '').replace(/\s+/g, ' ').trim();
   const level = Number(match.level);
   const base = (shooter) => ({
     date, match: title, level,
     division: String(shooter.division?.name ?? '').replace(/^Air\s+/i, '').trim(),
     shooter_id: shooterKey(shooter.ipscMemberId),
     name: tidyName(shooter.givenName, shooter.familyName),
+    region: regionCode(shooter.region),
   });
   const rows = [];
   const seen = new Set();
@@ -105,6 +122,8 @@ export function essToRows(files) {
   }
   return { discipline: discipline(match), date, match: title, level, rows };
 }
+
+export const hasMatch = (text, imported) => readResults(text).some((row) => row.date === imported.date && row.match === imported.match);
 
 const csvField = (value) => {
   const text = String(value);
@@ -127,16 +146,48 @@ export function mergeMatch(existing, imported, { replace = false } = {}) {
   return text;
 }
 
+async function exportPaths(inputs) {
+  const files = [];
+  for (const input of inputs) {
+    if ((await stat(input)).isDirectory()) {
+      for (const name of (await readdir(input)).sort()) if (name.toLowerCase().endsWith('.ess')) files.push(path.join(input, name));
+    } else files.push(input);
+  }
+  return files;
+}
+
 async function main(args) {
-  const file = args.find((arg) => !arg.startsWith('--'));
-  if (!file) throw new Error('usage: npm run import-ess -- path/to/match.ess [--replace]');
-  const imported = essToRows(readZip(await readFile(file)));
-  const target = path.join(ROOT, 'data', 'local', `${imported.discipline}.csv`);
-  let existing = '';
-  try { existing = await readFile(target, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  await writeFile(target, mergeMatch(existing, imported, { replace: args.includes('--replace') }));
-  const dq = imported.rows.filter((row) => row.dq).length;
-  console.log(`${path.relative(ROOT, target)}: ${imported.date} ${imported.match} (Level ${imported.level}), ${imported.rows.length - dq} results, ${dq} DQ`);
+  const inputs = args.filter((arg) => !arg.startsWith('--'));
+  const replace = args.includes('--replace');
+  if (!inputs.length) throw new Error('usage: npm run import-ess -- <match.ess | folder> [...] [--replace]');
+  const imports = [];
+  for (const file of await exportPaths(inputs)) {
+    try { imports.push({ file, ...essToRows(readZip(await readFile(file))) }); }
+    catch (error) {
+      if (!(error instanceof Unsupported)) throw new Error(`${path.basename(file)}: ${error.message}`);
+      console.log(`skipped ${path.basename(file)}: ${error.message}`);
+    }
+  }
+  imports.sort((left, right) => left.date.localeCompare(right.date) || left.match.localeCompare(right.match));
+  const texts = {};
+  for (const imported of imports) {
+    const target = path.join(ROOT, 'data', 'local', `${imported.discipline}.csv`);
+    if (texts[target] === undefined) {
+      try { texts[target] = await readFile(target, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; texts[target] = ''; }
+    }
+    const label = `${imported.date} ${imported.match}`;
+    if (texts[target] && hasMatch(texts[target], imported) && !replace) { console.log(`already in ${path.basename(target)}: ${label}`); continue; }
+    texts[target] = mergeMatch(texts[target], imported, { replace });
+    const dq = imported.rows.filter((row) => row.dq).length;
+    console.log(`${path.basename(target)} + ${label} (Level ${imported.level}): ${imported.rows.length - dq} results, ${dq} DQ`);
+  }
+  // Rate each file before writing, so a clash (two entrants linked into one
+  // shooter in the same division) is reported now rather than at deploy.
+  for (const [target, text] of Object.entries(texts)) {
+    const discipline = LOCAL_DISCIPLINES.find((entry) => entry.file === path.basename(target));
+    rateDiscipline(readResults(text, discipline.file), discipline);
+  }
+  for (const [target, text] of Object.entries(texts)) await writeFile(target, text);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

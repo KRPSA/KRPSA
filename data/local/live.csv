@@ -1,1 +1,183 @@
-date,match,level,division,shooter_id,name,percent,dq
+date,match,level,division,shooter_id,name,percent,dq,region
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,7225846b91d9,Sukwon Lee,100,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,,Nazhim Zhafroni Yusuf,97.5776,,INA
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,76e88c912264,Sanghyun Park,92.0092,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,f4f3704e0ab4,Min Yeon Bak,65.4308,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,,Taeheon Lee,64.3259,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,1ef9eec805ca,Jun Young Park,55.4952,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,655cc2a567bb,Hyeongjin Choi,53.8943,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,1b720f14b390,Keunkoo Lee,49.4162,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,02f92d05bc8f,Myung Hwan Jung,47.8671,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,3f7ddc040992,Minuk Kim,47.5714,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,1a13cd2263fd,GyuTae Hong,39.7691,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,54388bb1ce97,JinYong Jung,32.5873,,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,c7e1c0f69389,Kiwoon Jin,,DQ,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,559a75f1f362,Hyunho Choi,,DQ,KOR
+2025-05-23,IPSC/KRPSA LV2 Meggi Shooting Academy Cup,2,Production,6d556b088350,Seung-Jae Lee,,DQ,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,e74c5219385a,Giwon Kim,100,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,f70a814470cc,Youngo Kim,97.8173,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,1a13cd2263fd,GyuTae Hong,79.1736,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,49a2358a2dd1,Haewon Kang,77.613,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,655cc2a567bb,Hyeongjin Choi,75.7038,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,3f7ddc040992,Minuk Kim,67.3479,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,c7e1c0f69389,Kiwoon Jin,63.9639,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,54388bb1ce97,JinYong Jung,63.0716,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,e28dadaaef5f,Junwon Kim,53.7549,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,1b720f14b390,Keunkoo Lee,53.3448,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,6d556b088350,Seung-Jae Lee,45.5209,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,e8a1cd786b94,Jungwook Son,44.7269,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,02f92d05bc8f,Myung Hwan Jung,41.8068,,KOR
+2025-06-14,IPSC/KRPSA LV1 Meggi Shooting Academy Club Match,1,Production,1ef9eec805ca,Jun Young Park,,DQ,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,655cc2a567bb,Hyeongjin Choi,100,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,e28dadaaef5f,Junwon Kim,88.4615,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,559a75f1f362,Hyunho Choi,77.579,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,1b2431fe9bb5,Jeong Woo Eun,70.3515,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,1ef9eec805ca,Jun Young Park,67.7948,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,02f92d05bc8f,Myung Hwan Jung,65.7933,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,6d556b088350,Seung-Jae Lee,63.4925,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,3f7ddc040992,Minuk Kim,61.5698,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,c7e1c0f69389,Kiwoon Jin,50.3345,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,e8a1cd786b94,Jungwook Son,46.3389,,KOR
+2025-07-26,IPSC/KRPSA LV1 2st Meggi Shooting Academy Club Match,1,Production,1a13cd2263fd,GyuTae Hong,40.4509,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,8917b5bc4029,Won Gwang Park,100,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,8e0f8aa04163,Seunghwan Oh,93.8187,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,74b6dd26b33d,Hyeonseo Ko,87.3532,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,e74c5219385a,Giwon Kim,76.6099,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,1b2431fe9bb5,Jeong Woo Eun,75.8524,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,49a2358a2dd1,Haewon Kang,72.122,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,47fc16c6a8ac,Taewuk Kim,68.7663,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,54388bb1ce97,JinYong Jung,60.1835,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,1b720f14b390,Keunkoo Lee,57.9329,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,1ef9eec805ca,Jun Young Park,55.8892,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,02f92d05bc8f,Myung Hwan Jung,51.8859,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,c7e1c0f69389,Kiwoon Jin,49.0336,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,3f7ddc040992,Minuk Kim,44.9688,,KOR
+2025-08-17,IPSC/KRPSA LV1 3rd Meggi Shooting Academy Club Match,1,Production,7225846b91d9,Sukwon Lee,40.7908,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,8e0f8aa04163,Seunghwan Oh,100,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,7225846b91d9,Sukwon Lee,93.3872,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,,Seonghwan Kang,79.2496,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,0681ae7ddf95,Ilsou Ha,78.3154,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,c4539f0a22c1,Taehyun Kang,70.8797,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,54388bb1ce97,JinYong Jung,62.7273,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,6d556b088350,Seung-Jae Lee,61.8768,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,6eda665eef81,Jae Hak Kim,54.1813,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,1b2431fe9bb5,Jeong Woo Eun,53.1652,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,1ef9eec805ca,Jun Young Park,51.3172,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,c7e1c0f69389,Kiwoon Jin,45.3213,,KOR
+2025-09-14,IPSC/KRPSA LV1 4th Meggi Shooting Academy Club Match,1,Production,1a13cd2263fd,GyuTae Hong,34.8346,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Open,,Wontaek Lim,100,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,7225846b91d9,Sukwon Lee,100,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,6d556b088350,Seung-Jae Lee,94.2445,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,f4f3704e0ab4,Minyeon Bak,93.8932,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,1b2431fe9bb5,Jeong Woo Eun,91.071,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,c4539f0a22c1,Taehyun Kang,86.2781,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,1ef9eec805ca,Jun Young Park,81.407,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,6eda665eef81,Jae Hak Kim,65.921,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,3f7ddc040992,Minuk Kim,62.2927,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,1b720f14b390,Keunkoo Lee,62.1188,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,1a13cd2263fd,GyuTae Hong,54.717,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,54388bb1ce97,JinYong Jung,51.594,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,c7e1c0f69389,Kiwoon Jin,47.3927,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,,Ohil Kwon,44.4594,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Production,02f92d05bc8f,Myung Hwan Jung,38.9444,,KOR
+2026-03-14,IPSC/KRPSA Meggi Shooting Academy 2026 Opening Match,1,Standard,f49d24568752,Hansaem Park,100,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,49a2358a2dd1,Haewon Kang,100,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,8e0f8aa04163,Seunghwan Oh,95.8648,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,c133d30c52fa,Seong Hwan Kang,94.8085,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,c4539f0a22c1,Taehyun Kang,91.0751,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,6d556b088350,Seung-Jae Lee,74.4797,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,54388bb1ce97,JinYong Jung,63.1823,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,1b720f14b390,Keunkoo Lee,60.0398,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,02f92d05bc8f,Myung Hwan Jung,56.7934,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,1ef9eec805ca,Jun Young Park,54.5219,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,c7e1c0f69389,Kiwoon Jin,53.0122,,KOR
+2026-04-25,IPSC/KRPSA Meggi Shooting Academy RD CUP Club match,1,Production,c2e5f7eef523,Sungvin Park,35.4366,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,c4539f0a22c1,Taehyun Kang,100,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,7225846b91d9,Sukwon Lee,99.8951,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,49a2358a2dd1,Haewon Kang,97.0901,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,8e0f8aa04163,Seunghwan Oh,70.9973,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,6d556b088350,Seung-Jae Lee,70.1628,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,1b2431fe9bb5,Jeong Woo Eun,67.6589,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,559a75f1f362,Kai Hyunho Choi,67.5208,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,1a13cd2263fd,GyuTae Hong,61.9338,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,1b720f14b390,Keunkoo Lee,60.9486,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,02f92d05bc8f,Myung Hwan Jung,60.9035,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,54388bb1ce97,JinYong Jung,55.1323,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,6eda665eef81,Jae Hak Kim,52.033,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,74c1726a1ec4,Charlotte Gandon,51.1995,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,1ef9eec805ca,Jun Young Park,39.3896,,KOR
+2026-07-04,KRPSA/IPSC LV1 Meggi Cup 2nd Local Match,1,Production,4b0d32fa3634,Hanyoung Baek,32.1814,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,4c270e17133f,Junhyeok Lee,100,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,c4539f0a22c1,Taehyun Kang,87.0866,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,47fc16c6a8ac,Taewuk Kim,83.254,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,49a2358a2dd1,Haewon Kang,81.1244,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,,Hyeonseo Ko,81.103,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,9b2eaa4c6ae3,Jinwoon Choi,75.1396,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,c133d30c52fa,Seonghwan Kang,63.7676,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,1b720f14b390,Keunkoo Lee,60.8093,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,6d556b088350,Seung-Jae Lee,56.3545,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,74c1726a1ec4,Charlotte Gandon,55.6364,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,1a13cd2263fd,GyuTae Hong,55.4806,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,c7e1c0f69389,Kiwoon Jin,49.435,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,02f92d05bc8f,Myung Hwan Jung,46.5415,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,6eda665eef81,Jae Hak Kim,43.3728,,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,1ef9eec805ca,Jun Young Park,,DQ,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,7225846b91d9,Sukwon Lee,,DQ,KOR
+2026-08-01,KRPSA/IPSC LV2 Korea Handgun Championship,2,Production,,Wontaek (test) Test Lim,,DQ,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,7225846b91d9,Sukwon Lee,100,,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,6d556b088350,Seung-Jae Lee,78.6356,,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,661ca28849dc,Hongjin Na,78.0435,,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,da97fbec4c00,Sukmin Kang,72.6636,,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,f70a814470cc,Youngo Kim,68.3095,,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,1ef9eec805ca,Jun Young Park,60.6178,,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,c7e1c0f69389,Kiwoon Jin,41.2171,,KOR
+2026-08-16,KRPSA/IPSC LV1 Meggi Academy Minimatch,1,Production,54388bb1ce97,JinYong Jung,,DQ,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,0681ae7ddf95,Ilsou Ha,100,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,c133d30c52fa,Seonghwan Kang,90.496,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,28727a86f497,Jicheon Kim,76.2751,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,da97fbec4c00,Sukmin Kang,72.7941,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,6eda665eef81,Jae Hak Kim,72.0807,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,1ef9eec805ca,Jun Young Park,69.0942,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,89e6ba5fdd40,Young Sik Kim,66.0727,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,1b720f14b390,Keunkoo Lee,57.4661,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,1a13cd2263fd,GyuTae Hong,50.5584,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,54388bb1ce97,JinYong Jung,43.2282,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,6e41f2034eb0,Kwan Yong Park,38.1763,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,c2e5f7eef523,Sungvin Park,34.6435,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,c7e1c0f69389,Kiwoon Jin,34.6081,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,84518ee41bd9,Changming Jin,18.8366,,KOR
+2026-09-05,KRPSA/IPSC LV1 Spoland Cup,1,Production,e7c19a87ab14,Kyung Il Jang,,DQ,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,c4539f0a22c1,Taehyun Kang,100,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,1a13cd2263fd,GyuTae Hong,78.9323,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,1b2431fe9bb5,Jeong Woo Eun,76.9751,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,1ef9eec805ca,Jun Young Park,65.4608,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,1b720f14b390,Keunkoo Lee,59.0446,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,c2dc66d184b5,In Taek Choi,58.6383,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,6eda665eef81,Jae Hak Kim,51.5122,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,74c1726a1ec4,Charlotte Gandon,45.5266,,KOR
+2026-10-10,KRPSA/IPSC Korea Shooting Festival Vol.1,1,Production,84518ee41bd9,Changming Jin,26.5608,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Production,e7c19a87ab14,Kyung Il Jang,100,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Production,da97fbec4c00,Sukmin Kang,78.2308,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Production,1b2431fe9bb5,Jeong Woo Eun,69.6437,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Production,ce85f908b555,Kyoungsu Park,69.5942,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Production,1ef9eec805ca,Jun Young Park,44.577,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Production,84518ee41bd9,Changming Jin,35.7068,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Standard,f49d24568752,Hansaem Park,100,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Standard,a705a52c635e,Seung Woo Lee,41.8121,,KOR
+2026-10-11,KRPSA/IPSC Korea Shooting Festival Vol.2,1,Production,54388bb1ce97,JinYong Jung,,DQ,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,c4539f0a22c1,Taehyun Kang,100,,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,49a2358a2dd1,Haewon Kang,98.9397,,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,28727a86f497,Jicheon Kim,93.8143,,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Renzhi Xu,87.2031,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,02f92d05bc8f,Myung Hwan Jung,75.0535,,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Xueming Cao,73.7626,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,54388bb1ce97,JinYong Jung,70.8991,,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,1ef9eec805ca,Jun Young Park,69.8198,,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,6eda665eef81,Jae Hak Kim,67.4455,,KOR
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Jiayang Sun,65.8539,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Lei Yang,61.2264,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Bing Han,44.0682,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Tao Sun,36.7507,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Lei Yu,30.501,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,,Shaohui Cai,7.8964,,CHN
+2026-11-21,IPSC/KRPSA LV2 DBPSC Invitational Match,2,Production,84518ee41bd9,Changming Jin,,DQ,KOR

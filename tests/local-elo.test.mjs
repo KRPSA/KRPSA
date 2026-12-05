@@ -108,3 +108,27 @@ test('only exactly equal ratings share a place', () => {
   const listed = rateDiscipline(rows, { listAtLevel: 2 }).divisions[0].rows;
   assert.deepEqual(listed.map((row) => [row.name, row.place]), [['A', 1], ['B', 2], ['C', 2], ['D', 4]]);
 });
+
+test('one shooter across name spellings under a member id and a mistyped id under one name', () => {
+  const rows = readResults(csv(
+    '2026-01-10,M1,1,Production,aa,Min Yeon Bak,100,', '2026-01-10,M1,1,Production,bb,Sang Hyun Park,80,',
+    '2026-02-10,M2,1,Production,aa,Minyeon Bak,100,', '2026-02-10,M2,1,Production,cc,Sang-Hyun Park,80,',
+    '2026-03-10,M3,1,Production,cc,Sanghyun Park,90,', '2026-03-10,M3,1,Production,,Minyeon BAK,100,',
+  ));
+  const listed = rateDiscipline(rows).divisions[0].rows;
+  assert.deepEqual(listed.map((row) => [row.name, row.matches]), [['Minyeon BAK', 3], ['Sanghyun Park', 3]]);
+  assert.throws(() => rateDiscipline(readResults(csv('2026-01-10,M,1,Open,aa,Kim A,100,', '2026-01-10,M,1,Open,aa,Kim Alpha,90,'))), /Kim A and Kim Alpha .*appears twice/);
+});
+
+test('visiting shooters are rated as opponents but only KOR or blank regions are listed', () => {
+  const withRegion = (...lines) => [`${HEADER},region`, ...lines].join('\n');
+  const rows = readResults(withRegion(
+    '2026-01-10,M1,1,Open,,Alpha,100,,KOR', '2026-01-10,M1,1,Open,,Wang,95,,CHN', '2026-01-10,M1,1,Open,,Bravo,70,,',
+    '2026-02-10,M2,1,Open,,Alpha,100,,KOR', '2026-02-10,M2,1,Open,,Wang,95,,CHN', '2026-02-10,M2,1,Open,,Bravo,70,,',
+    '2026-03-10,M3,1,Open,,Charlie,60,,kor', '2026-03-10,M3,1,Open,,Delta,60,,USA',
+  ));
+  const [open] = rateDiscipline(rows).divisions;
+  assert.deepEqual(open.rows.map((row) => row.name), ['Alpha', 'Bravo']);
+  assert.equal(open.pending, 1, 'Charlie waits for a second match; Delta is not counted');
+  assert.throws(() => readResults(withRegion('2026-01-10,M,1,Open,,A,90,,Korea')), /region must be a 3-letter code/);
+});

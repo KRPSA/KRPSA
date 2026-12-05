@@ -34,7 +34,7 @@ function zip(entries) {
 const shooter = (id, given, family, division, extra = {}) => ({
   shooterId: id, givenName: given, familyName: family, division: { name: division },
   ipscMemberId: `KOR${id}`, email: `private${id}@example.com`, phone: '010-0000-0000', birthDate: '1990-01-01',
-  absentAt: null, disqualify: null, disqualifiedAt: null, ...extra,
+  region: 'KOR', absentAt: null, disqualify: null, disqualifiedAt: null, ...extra,
 });
 const exportFiles = (type = { name: 'Action Air Handgun', abbrev: 'AAH' }) => ({
   'match.json': JSON.stringify({ title: 'Test Match [Imported 2025-09-20 09:21:49]', dateStart: '2025-09-21 00:00:00', level: '2', firearmType: type }),
@@ -43,12 +43,14 @@ const exportFiles = (type = { name: 'Action Air Handgun', abbrev: 'AAH' }) => ({
     shooter(2, 'SEUNG-JAE', 'LEE', 'Air Production'),
     shooter(3, 'Jeong Woo', 'Eun', 'Air Production', { disqualify: { stage: 1 }, disqualifiedAt: '2025-09-21 01:13:12' }),
     shooter(4, 'No', 'Show', 'Air Production', { absentAt: '2025-09-21 00:00:00' }),
-    shooter(5, 'JaeBeom', 'Kim', 'Air Standard'),
+    shooter(5, 'JaeBeom', 'Kim', 'Air Standard', { region: 'PRK' }),
+    shooter(6, 'Wei', 'Wang', 'Air Standard', { region: 'CHN' }),
   ]),
   'results.json': JSON.stringify({ overall: [
     { shooter: 2, division: 'AAP', percentage: 100 },
     { shooter: 1, division: 'AAP', percentage: 74.123449 },
     { shooter: 5, division: 'AAS', percentage: 100 },
+    { shooter: 6, division: 'AAS', percentage: 88.5 },
   ] }),
   'scores.json': '[]',
 });
@@ -64,17 +66,19 @@ test('turns an ESS export into result rows without any contact details', () => {
   const imported = essToRows(readZip(zip(exportFiles())));
   assert.equal(imported.discipline, 'air');
   assert.equal(imported.match, 'Test Match');
-  assert.deepEqual(imported.rows.map((row) => [row.division, row.name, row.percent, row.dq]), [
-    ['Production', 'Seung-Jae Lee', 100, ''],
-    ['Production', 'Kyungmun Nam', 74.1234, ''],
-    ['Standard', 'JaeBeom Kim', 100, ''],
-    ['Production', 'Jeong Woo Eun', '', 'DQ'],
+  assert.deepEqual(imported.rows.map((row) => [row.division, row.name, row.percent, row.dq, row.region]), [
+    ['Production', 'Seung-Jae Lee', 100, '', 'KOR'],
+    ['Production', 'Kyungmun Nam', 74.1234, '', 'KOR'],
+    ['Standard', 'JaeBeom Kim', 100, '', 'KOR'],
+    ['Standard', 'Wei Wang', 88.5, '', 'CHN'],
+    ['Production', 'Jeong Woo Eun', '', 'DQ', 'KOR'],
   ]);
   const text = JSON.stringify(imported);
   assert.doesNotMatch(text, /example\.com|010-|1990-01-01|KOR1/);
   assert.equal(imported.rows[1].shooter_id, shooterKey('KOR1'));
-  assert.equal(essToRows(readZip(zip(exportFiles({ name: 'Handgun', abbrev: 'HG' })))).discipline, 'live');
-  assert.throws(() => essToRows(readZip(zip(exportFiles({ name: 'Rifle', abbrev: 'RF' })))), /only handgun and Action Air/);
+  assert.equal(essToRows(readZip(zip(exportFiles({ name: 'Handgun', abbrev: 'HDG' })))).discipline, 'live');
+  assert.throws(() => essToRows(readZip(zip(exportFiles({ name: 'Action Air PCC', abbrev: 'AAP' })))), /not ranked/);
+  assert.throws(() => essToRows(readZip(zip(exportFiles({ name: 'Rifle', abbrev: 'RF' })))), /not ranked/);
 });
 
 test('tidies only all-lower or all-upper Latin names', () => {
@@ -87,10 +91,10 @@ test('tidies only all-lower or all-upper Latin names', () => {
 test('appends a match once, refuses a duplicate, and replaces it on request', () => {
   const imported = essToRows(readZip(zip(exportFiles())));
   const first = mergeMatch('', imported);
-  assert.equal(readResults(first).length, 4);
+  assert.equal(readResults(first).length, 5);
   assert.throws(() => mergeMatch(first, imported), /already in the file/);
   const corrected = { ...imported, rows: imported.rows.slice(0, 2) };
   assert.equal(readResults(mergeMatch(first, corrected, { replace: true })).length, 2);
   const other = { ...imported, match: 'Other Match', rows: imported.rows.map((row) => ({ ...row, match: 'Other Match' })) };
-  assert.equal(readResults(mergeMatch(first, other)).length, 8);
+  assert.equal(readResults(mergeMatch(first, other)).length, 10);
 });
