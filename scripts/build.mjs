@@ -254,15 +254,15 @@ function localPanel(key, data) {
   const updatedKo = `${through} 매치까지 반영 · 매치 ${data.matchCount}회`;
   const updatedEn = `Matches through ${through} · ${data.matchCount} matches`;
   const level2 = String(LOCAL_RULES.levelWeight[2]);
-  const listKo = data.listAtLevel
-    ? `한 디비전에서 ${LOCAL_RULES.minMatches}회 이상 참가하거나 레벨 ${data.listAtLevel} 매치에 참가하면 바로 등재되고`
-    : `한 디비전에서 ${LOCAL_RULES.minMatches}회 이상 참가하면 등재되고`;
-  const listEn = data.listAtLevel
-    ? `Shooters are listed after ${LOCAL_RULES.minMatches} matches in a division, or straight away after a Level ${'I'.repeat(data.listAtLevel)} match, and drop off after two years without one.`
-    : `Shooters are listed after ${LOCAL_RULES.minMatches} matches in a division and drop off after two years without one.`;
   const since = LOCAL_RULES.firstDate.slice(0, 4);
-  const methodKo = `${since}년 매치부터 반영하며, 모든 선수는 ${LOCAL_RULES.start}점에서 시작합니다. 매치마다 같은 디비전 선수끼리 매치 퍼센트를 비교해 레이팅이 오르내리며, 강한 상대를 앞설수록 많이 오릅니다. 레벨 2 매치는 ${level2}배로 반영됩니다. ${listKo}, 2년 동안 참가가 없으면 목록에서 빠집니다. 실격(DQ)은 계산에서 제외되고, 해외 선수는 상대로서 계산에만 들어가고 순위표에는 싣지 않습니다.`;
-  const methodEn = `Matches from ${since} on are counted, and everyone starts at ${LOCAL_RULES.start}. At each match, shooters in the same division are compared on match percentage, and beating stronger shooters moves a rating further. Level II matches count ${level2}×. ${listEn} Disqualifications are left out of the calculation, and visiting shooters from abroad count as opponents but are not listed.`;
+  const listKo = data.listAtLevel
+    ? `한 디비전에서 ${LOCAL_RULES.minMatches}회 이상 참가하거나 레벨 ${data.listAtLevel} 매치에 한 번 참가하면 순위에 오릅니다.`
+    : `한 디비전에서 ${LOCAL_RULES.minMatches}회 이상 참가하면 순위에 오릅니다.`;
+  const listEn = data.listAtLevel
+    ? `Shooters appear in the ranking after ${LOCAL_RULES.minMatches} matches in a division, or after a single Level ${'I'.repeat(data.listAtLevel)} match.`
+    : `Shooters appear in the ranking after ${LOCAL_RULES.minMatches} matches in a division.`;
+  const methodKo = `${since}년 매치부터 반영합니다. ELO는 순위만이 아니라 상대의 실력까지 따지는 레이팅입니다. 모든 선수는 ${LOCAL_RULES.start}점에서 시작하고, 매치마다 같은 디비전 선수끼리 매치 퍼센트를 비교해 점수가 오르내립니다. 레이팅이 높은 선수를 앞서면 많이 오르고, 낮은 선수에게 뒤지면 많이 내려갑니다. 레벨 2 매치는 ${level2}배로 반영됩니다. ${listKo}`;
+  const methodEn = `Matches from ${since} on are counted. Elo is a rating that weighs not just where you finish but how strong the shooters you beat are. Everyone starts at ${LOCAL_RULES.start}, and at each match shooters in the same division are compared on match percentage. Beating a higher-rated shooter gains more; finishing behind a lower-rated one costs more. Level II matches count ${level2}×. ${listEn}`;
   const correctionsKo = '결과 정정이나 이 페이지에서 본인 기록 게시를 희망하지 않을 경우 Regional Director에게 요청 바랍니다.';
   const correctionsEn = 'For corrections, or if you would rather not have your results shown on this page, please ask the Regional Director.';
   return `${open}<div class="ranking-intro"><div>${text(copy.title, 'h2')}${text(copy.intro, 'p')}</div><span class="ranking-updated" ${translation(updatedKo, updatedEn)}>${escapeHtml(updatedKo)}</span></div><nav class="ranking-divisions" aria-label="디비전" data-aria-ko="디비전" data-aria-en="Divisions">${chips}</nav>${tables}<aside class="ranking-notes"><div><span class="section-label">HOW IT WORKS</span><p ${translation(methodKo, methodEn)}>${escapeHtml(methodKo)}</p></div><div><span class="section-label">CORRECTIONS</span><p ${translation(correctionsKo, correctionsEn)}>${escapeHtml(correctionsKo)}</p></div></aside></div>`;
