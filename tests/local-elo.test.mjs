@@ -27,6 +27,7 @@ test('validates result rows and names the offending line', () => {
   assert.equal(rows[0].percent, 87.5);
   assert.equal(rows[0].shooterId, 'KOR-12');
   assert.throws(() => readResults(csv('2026-1-10,Local,1,Production,,A,90,')), /line 2: date/);
+  assert.throws(() => readResults(csv('2025-12-28,Local,1,Production,,A,90,')), /line 2: 2025-12-28 is before 2026-01-01/);
   assert.throws(() => readResults(csv('2026-01-10,Local,3,Production,,A,90,')), /level must be 1 or 2/);
   assert.throws(() => readResults(csv('2026-01-10,Local,1,Production,,A,120,')), /percent/);
   assert.throws(() => readResults('date,match,level,division,name\n'), /missing column "percent"/);

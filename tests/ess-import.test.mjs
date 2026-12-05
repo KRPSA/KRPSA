@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deflateRawSync } from 'node:zlib';
-import { essToRows, mergeMatch, readZip, shooterKey, tidyName } from '../scripts/ess-import.mjs';
+import { essToRows, mergeMatch, readZip, shooterKey, tidyName, Unsupported } from '../scripts/ess-import.mjs';
 import { readResults } from '../scripts/local-elo.mjs';
 
 // Tiny zip writer so the tests need no fixture file: one entry deflated, the rest stored.
@@ -36,13 +36,13 @@ const shooter = (id, given, family, division, extra = {}) => ({
   ipscMemberId: `KOR${id}`, email: `private${id}@example.com`, phone: '010-0000-0000', birthDate: '1990-01-01',
   region: 'KOR', absentAt: null, disqualify: null, disqualifiedAt: null, ...extra,
 });
-const exportFiles = (type = { name: 'Action Air Handgun', abbrev: 'AAH' }) => ({
-  'match.json': JSON.stringify({ title: 'Test Match [Imported 2025-09-20 09:21:49]', dateStart: '2025-09-21 00:00:00', level: '2', firearmType: type }),
+const exportFiles = (type = { name: 'Action Air Handgun', abbrev: 'AAH' }, date = '2026-09-21 00:00:00') => ({
+  'match.json': JSON.stringify({ title: 'Test Match [Imported 2026-09-20 09:21:49]', dateStart: date, level: '2', firearmType: type }),
   'shooters.json': JSON.stringify([
     shooter(1, 'kyungmun', 'nam', 'Air Production'),
     shooter(2, 'SEUNG-JAE', 'LEE', 'Air Production'),
-    shooter(3, 'Jeong Woo', 'Eun', 'Air Production', { disqualify: { stage: 1 }, disqualifiedAt: '2025-09-21 01:13:12' }),
-    shooter(4, 'No', 'Show', 'Air Production', { absentAt: '2025-09-21 00:00:00' }),
+    shooter(3, 'Jeong Woo', 'Eun', 'Air Production', { disqualify: { stage: 1 }, disqualifiedAt: '2026-09-21 01:13:12' }),
+    shooter(4, 'No', 'Show', 'Air Production', { absentAt: '2026-09-21 00:00:00' }),
     shooter(5, 'JaeBeom', 'Kim', 'Air Standard', { region: 'PRK' }),
     shooter(6, 'Wei', 'Wang', 'Air Standard', { region: 'CHN' }),
   ]),
@@ -79,6 +79,7 @@ test('turns an ESS export into result rows without any contact details', () => {
   assert.equal(essToRows(readZip(zip(exportFiles({ name: 'Handgun', abbrev: 'HDG' })))).discipline, 'live');
   assert.throws(() => essToRows(readZip(zip(exportFiles({ name: 'Action Air PCC', abbrev: 'AAP' })))), /not ranked/);
   assert.throws(() => essToRows(readZip(zip(exportFiles({ name: 'Rifle', abbrev: 'RF' })))), /not ranked/);
+  assert.throws(() => essToRows(readZip(zip(exportFiles(undefined, '2025-12-28 00:00:00')))), (error) => error instanceof Unsupported && /before 2026/.test(error.message));
 });
 
 test('tidies only all-lower or all-upper Latin names', () => {

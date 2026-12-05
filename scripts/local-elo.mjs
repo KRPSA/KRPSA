@@ -3,6 +3,7 @@
 // one row per shooter per match, so a match is added by appending rows.
 //
 // Method, per discipline and division:
+// - Only matches from 2026 on count (KRPSA decision, 2026-12-05).
 // - Everyone starts at 1000.
 // - Each match compares every pair of shooters in the division. The actual score
 //   of a pair follows the gap in match percentage: equal = 0.5, a gap of 20
@@ -28,6 +29,7 @@ export const LOCAL_DISCIPLINES = [
   { key: 'air', file: 'air.csv', listAtLevel: 2 },
 ];
 export const RULES = {
+  firstDate: '2026-01-01',
   start: 1000,
   k: 32,
   provisionalK: 48,
@@ -82,6 +84,7 @@ export function readResults(text, label = 'results') {
     const fail = (message) => { throw new Error(`${label} line ${line}: ${message}`); };
     const date = value('date');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) fail(`date must be YYYY-MM-DD, got "${date}"`);
+    if (date < RULES.firstDate) fail(`${date} is before ${RULES.firstDate}, when the domestic rankings start`);
     const level = Number(value('level'));
     if (!Object.hasOwn(RULES.levelWeight, level)) fail(`level must be 1 or 2, got "${value('level')}"`);
     const dq = /^(1|y|yes|dq|true)$/i.test(value('dq'));

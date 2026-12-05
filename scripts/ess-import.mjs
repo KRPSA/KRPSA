@@ -7,7 +7,8 @@
 //
 // Matches already in the CSV are skipped, so the whole archive folder can be
 // imported again after new exports are added. Only handgun (live fire) and
-// Action Air handgun matches are ranked; Action Air PCC exports are skipped.
+// Action Air handgun matches from 2026 on are ranked; Action Air PCC exports
+// and earlier matches are skipped.
 //
 // Only what the ranking needs leaves the export: date, match name, level,
 // division, name, division match percentage, DQ and region (country code).
@@ -19,7 +20,7 @@ import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
-import { LOCAL_DISCIPLINES, rateDiscipline, readResults } from './local-elo.mjs';
+import { LOCAL_DISCIPLINES, rateDiscipline, readResults, RULES } from './local-elo.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_ENTRY_BYTES = 20 * 1024 * 1024;
@@ -120,7 +121,9 @@ export function essToRows(files) {
     if (seen.has(shooter.shooterId) || shooter.absentAt) continue;
     if (shooter.disqualify || shooter.disqualifiedAt) rows.push({ ...base(shooter), percent: '', dq: 'DQ' });
   }
-  return { discipline: discipline(match), date, match: title, level, rows };
+  const kind = discipline(match);
+  if (date < RULES.firstDate) throw new Unsupported(`${date} is before ${RULES.firstDate.slice(0, 4)}, when the domestic rankings start`);
+  return { discipline: kind, date, match: title, level, rows };
 }
 
 export const hasMatch = (text, imported) => readResults(text).some((row) => row.date === imported.date && row.match === imported.match);
