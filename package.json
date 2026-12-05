@@ -8,7 +8,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
-    "start": "npm run build && node scripts/serve.mjs"
+    "start": "npm run build && node scripts/serve.mjs",
+    "import-ess": "node scripts/ess-import.mjs"
   },
   "dependencies": {
     "markdown-it": "15.0.2",

@@ -102,3 +102,9 @@ test('ranking page shows local tables when there is data and "coming soon" when 
   assert.match(page, /id="panel-air"[\s\S]*COMING SOON[\s\S]*액션에어 랭킹을 준비하고 있습니다/);
   assert.doesNotMatch(page, /<b>Alpha/);
 });
+
+test('only exactly equal ratings share a place', () => {
+  const rows = readResults(csv('2026-05-10,Open L2,2,Standard,,A,100,', '2026-05-10,Open L2,2,Standard,,B,99.5,', '2026-05-10,Open L2,2,Standard,,C,99.5,', '2026-05-10,Open L2,2,Standard,,D,60,'));
+  const listed = rateDiscipline(rows, { listAtLevel: 2 }).divisions[0].rows;
+  assert.deepEqual(listed.map((row) => [row.name, row.place]), [['A', 1], ['B', 2], ['C', 2], ['D', 4]]);
+});

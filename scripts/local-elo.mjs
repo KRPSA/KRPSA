@@ -165,9 +165,9 @@ export function rateDiscipline(rows, { listAtLevel = null } = {}) {
       lastMatch: shooter.last,
       change: Math.round(shooter.change),
     }));
-    // Equal rounded ratings share a place.
+    // Only exactly equal ratings share a place; two that merely round alike keep their order.
     for (let index = 1; index < rows.length; index++) {
-      if (rows[index].rating === rows[index - 1].rating) rows[index].place = rows[index - 1].place;
+      if (listed[index].rating === listed[index - 1].rating) rows[index].place = rows[index - 1].place;
     }
     const pending = [...shooters.values()].filter((shooter) => shooter.matches > 0 && !qualifies(shooter)).length;
     if (rows.length || pending) result.push({ name, rows, pending });
