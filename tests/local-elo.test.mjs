@@ -34,7 +34,7 @@ test('validates result rows and names the offending line', () => {
   assert.equal(readResults(csv('2026-01-10,Local,1,Production,,A,,DQ'))[0].dq, true);
 });
 
-test('ranks consistent finishers in order and lists them after three matches', () => {
+test('ranks consistent finishers in order and lists them after two matches', () => {
   const { divisions, matchCount, newestMatch } = rateDiscipline(readResults(threeMatches));
   assert.equal(matchCount, 3);
   assert.equal(newestMatch, '2026-03-21');
@@ -42,9 +42,19 @@ test('ranks consistent finishers in order and lists them after three matches', (
   assert.deepEqual(production.rows.map((row) => row.name), ['Alpha', 'Bravo', 'Charlie']);
   assert.ok(production.rows[0].rating > RULES.start && production.rows[2].rating < RULES.start);
   assert.deepEqual(production.rows.map((row) => row.matches), [3, 3, 3]);
+  const oneMatch = rateDiscipline(readResults(threeMatches.split('\n').slice(0, 4).join('\n')));
+  assert.equal(oneMatch.divisions[0].rows.length, 0);
+  assert.equal(oneMatch.divisions[0].pending, 3);
   const twoMatches = rateDiscipline(readResults(threeMatches.split('\n').slice(0, 7).join('\n')));
-  assert.equal(twoMatches.divisions[0].rows.length, 0);
-  assert.equal(twoMatches.divisions[0].pending, 3);
+  assert.equal(twoMatches.divisions[0].rows.length, 3);
+});
+
+test('Action Air lists a shooter straight after a Level II match; live fire waits for two matches', () => {
+  const rows = readResults(csv('2026-05-10,Korea Open,2,Production,,Alpha,100,', '2026-05-10,Korea Open,2,Production,,Bravo,80,'));
+  assert.equal(rateDiscipline(rows, { listAtLevel: 2 }).divisions[0].rows.length, 2);
+  assert.equal(rateDiscipline(rows).divisions[0].rows.length, 0);
+  const dq = readResults(csv('2026-05-10,Korea Open,2,Production,,Alpha,100,', '2026-05-10,Korea Open,2,Production,,Bravo,,DQ'));
+  assert.equal(rateDiscipline(dq, { listAtLevel: 2 }).divisions.length, 0, 'a DQ or lone entry is not rated, so not listed');
 });
 
 test('a bigger percentage gap and a Level II match both move ratings further', () => {

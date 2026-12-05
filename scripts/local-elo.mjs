@@ -12,13 +12,15 @@
 //   quickly. Level II matches count 1.5×.
 // - DQ rows are left out of the calculation (neither gain nor loss).
 // - A division with a single shooter at a match changes nothing.
-// - Listed once a shooter has 3 rated matches in the division; hidden after
-//   730 days without a match (counted from the newest match in the file).
+// - Listed once a shooter has 2 rated matches in the division (live-fire
+//   matches are infrequent), or at once after a rated Level II match in Action
+//   Air, where Level II matches are held. Hidden after 730 days without a match
+//   (counted from the newest match in the file).
 import { readFile } from 'node:fs/promises';
 
 export const LOCAL_DISCIPLINES = [
-  { key: 'live', file: 'live.csv' },
-  { key: 'air', file: 'air.csv' },
+  { key: 'live', file: 'live.csv', listAtLevel: null },
+  { key: 'air', file: 'air.csv', listAtLevel: 2 },
 ];
 export const RULES = {
   start: 1000,
@@ -27,7 +29,7 @@ export const RULES = {
   provisionalMatches: 3,
   levelWeight: { 1: 1, 2: 1.5 },
   marginPoints: 20,
-  minMatches: 3,
+  minMatches: 2,
   inactiveDays: 730,
 };
 const COLUMNS = ['date', 'match', 'level', 'division', 'shooter_id', 'name', 'percent', 'dq'];
@@ -96,7 +98,7 @@ const expected = (rating, other) => 1 / (1 + 10 ** ((other - rating) / 400));
 const actual = (percent, other) => Math.min(1, Math.max(0, 0.5 + (percent - other) / (2 * RULES.marginPoints)));
 const DAY = 86_400_000;
 
-export function rateDiscipline(rows) {
+export function rateDiscipline(rows, { listAtLevel = null } = {}) {
   const matches = new Map();
   for (const row of rows) {
     const key = `${row.date}\u0000${row.match}`;
@@ -121,7 +123,7 @@ export function rateDiscipline(rows) {
       const shooters = divisions.get(divisionName);
       const rated = [...entrants].filter(([, row]) => !row.dq);
       for (const [id, row] of entrants) {
-        const shooter = shooters.get(id) ?? { name: row.name, rating: RULES.start, matches: 0, last: null, change: 0 };
+        const shooter = shooters.get(id) ?? { name: row.name, rating: RULES.start, matches: 0, last: null, change: 0, topLevel: 0 };
         shooter.name = row.name;
         shooters.set(id, shooter);
       }
@@ -143,15 +145,17 @@ export function rateDiscipline(rows) {
         shooter.matches += 1;
         shooter.last = match.date;
         shooter.change = change;
+        shooter.topLevel = Math.max(shooter.topLevel, match.level);
       }
     }
   }
   const newest = ordered.at(-1)?.date ?? null;
   const cutoff = newest ? Date.parse(`${newest}T00:00:00Z`) - RULES.inactiveDays * DAY : 0;
+  const qualifies = (shooter) => shooter.matches >= RULES.minMatches || (listAtLevel !== null && shooter.topLevel >= listAtLevel);
   const result = [];
   for (const [name, shooters] of divisions) {
     const listed = [...shooters.values()]
-      .filter((shooter) => shooter.matches >= RULES.minMatches && Date.parse(`${shooter.last}T00:00:00Z`) >= cutoff)
+      .filter((shooter) => qualifies(shooter) && Date.parse(`${shooter.last}T00:00:00Z`) >= cutoff)
       .sort((left, right) => right.rating - left.rating || left.name.localeCompare(right.name));
     const rows = listed.map((shooter, index) => ({
       place: index + 1,
@@ -165,7 +169,7 @@ export function rateDiscipline(rows) {
     for (let index = 1; index < rows.length; index++) {
       if (rows[index].rating === rows[index - 1].rating) rows[index].place = rows[index - 1].place;
     }
-    const pending = [...shooters.values()].filter((shooter) => shooter.matches > 0 && shooter.matches < RULES.minMatches).length;
+    const pending = [...shooters.values()].filter((shooter) => shooter.matches > 0 && !qualifies(shooter)).length;
     if (rows.length || pending) result.push({ name, rows, pending });
   }
   result.sort((left, right) => right.rows.length - left.rows.length || left.name.localeCompare(right.name));
@@ -178,7 +182,7 @@ export async function readLocalRatings(directory) {
     let text = '';
     try { text = await readFile(`${directory}/${discipline.file}`, 'utf8'); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
-    ratings[discipline.key] = rateDiscipline(readResults(text, discipline.file));
+    ratings[discipline.key] = { ...rateDiscipline(readResults(text, discipline.file), discipline), listAtLevel: discipline.listAtLevel };
   }
   return ratings;
 }

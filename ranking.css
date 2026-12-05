@@ -51,7 +51,10 @@
   .ranking-hero::before{left:-70px;height:115%;opacity:.07}
   .ranking-intro{flex-direction:column;align-items:flex-start;gap:12px}
   .ranking-table{font-size:14px}
-  .ranking-table th,.ranking-table td{padding:13px 8px}
+  .ranking-table th,.ranking-table td{padding:13px 6px}
+  .ranking-link{width:auto}
+  .ranking-link-label{display:none}
+  .ranking-link a{font-size:15px;padding:4px}
   .ranking-optional{display:none}
   .ranking-notes{grid-template-columns:1fr}
   .ranking-soon{padding:40px 22px}
