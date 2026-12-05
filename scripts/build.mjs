@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import { isAlias, parseDocument, visit } from 'yaml';
 import { displayName, profileUrl, readSnapshot, refreshRanking } from './ipscelo.mjs';
+import { readLocalRatings, RULES as LOCAL_RULES } from './local-elo.mjs';
 
 export const LATEST_START = '<!-- latest-announcements:start -->';
 export const LATEST_END = '<!-- latest-announcements:end -->';
@@ -203,8 +204,60 @@ const divisionLabel = (division) => [
   `${DIVISION_LABELS[division.id] ?? division.name} 디비전`,
   `${division.name} Division`,
 ];
+// Local results name divisions in English as ESS does; the page shows Korean.
+const DIVISION_NAMES_KO = {
+  production: '프로덕션', 'production optics': '프로덕션 옵틱스', open: '오픈', optics: '옵틱스',
+  standard: '스탠다드', classic: '클래식', revolver: '리볼버',
+};
+const localDivisionLabel = (name) => [
+  `${DIVISION_NAMES_KO[name.toLowerCase()] ?? name} 디비전`,
+  `${name} Division`,
+];
+const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'division';
+const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0');
 
-export function rankingPage(homepage, snapshot) {
+const LOCAL_COPY = {
+  local: {
+    title: ['실탄 국내 랭킹', 'Domestic live-fire ranking'],
+    intro: ['국내 공식 실탄 매치 결과로 계산한 KRPSA 자체 ELO 레이팅입니다.', 'KRPSA’s own Elo rating, calculated from the results of official live-fire matches in Korea.'],
+    soonTitle: ['실탄 국내 랭킹을 준비하고 있습니다.', 'The domestic live-fire ranking is on its way.'],
+    soon: ['국내 공식 실탄 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.', 'KRPSA will publish its own rating here, based on the results of official live-fire matches in Korea. The more local matches you shoot, the more your ranking builds.'],
+  },
+  air: {
+    title: ['액션에어 랭킹', 'Action Air ranking'],
+    intro: ['KRPSA 공식 액션에어 매치 결과로 계산한 KRPSA 자체 ELO 레이팅입니다.', 'KRPSA’s own Elo rating, calculated from the results of official KRPSA Action Air matches.'],
+    soonTitle: ['액션에어 랭킹을 준비하고 있습니다.', 'The Action Air ranking is on its way.'],
+    soon: ['KRPSA 공식 액션에어 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.', 'KRPSA will publish its own rating here, based on the results of official KRPSA Action Air matches. The more local matches you shoot, the more your ranking builds.'],
+  },
+};
+
+function localPanel(key, data) {
+  const copy = LOCAL_COPY[key];
+  const text = ([ko, en], tag, attributes = '') => `<${tag}${attributes} ${translation(ko, en)}>${escapeHtml(ko)}</${tag}>`;
+  const open = `<div class="ranking-panel" id="panel-${key}" role="tabpanel" aria-labelledby="tab-${key}">`;
+  const divisions = (data?.divisions ?? []).filter((division) => division.rows.length);
+  if (!divisions.length) {
+    return `${open}<div class="ranking-soon"><span class="section-label">COMING SOON</span>${text(copy.soonTitle, 'h2')}${text(copy.soon, 'p')}</div></div>`;
+  }
+  const id = (division) => `${key}-division-${slug(division.name)}`;
+  const chips = divisions.map((division) => `<a href="#${id(division)}">${text(localDivisionLabel(division.name), 'span')}<small ${translation(`${division.rows.length}명`, `${division.rows.length}`)}>${division.rows.length}명</small></a>`).join('');
+  const tables = divisions.map((division) => {
+    const countKo = `등재 ${division.rows.length}명${division.pending ? ` · 등재 대기 ${division.pending}명` : ''}`;
+    const countEn = `${division.rows.length} listed${division.pending ? ` · ${division.pending} pending` : ''}`;
+    return `<section class="ranking-division" id="${id(division)}" aria-labelledby="${id(division)}-title"><div class="ranking-division-heading">${text(localDivisionLabel(division.name), 'h3', ` id="${id(division)}-title"`)}<span ${translation(countKo, countEn)}>${countKo}</span></div><div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th scope="col" ${translation('순위', 'Rank')}>순위</th><th scope="col" ${translation('이름', 'Name')}>이름</th><th scope="col" class="num" ${translation('ELO 레이팅', 'Elo rating')}>ELO 레이팅</th><th scope="col" class="num ranking-optional" ${translation('최근 변동', 'Last change')}>최근 변동</th><th scope="col" class="num ranking-optional" ${translation('참가 매치', 'Matches')}>참가 매치</th><th scope="col" class="num ranking-optional" ${translation('최근 참가', 'Last match')}>최근 참가</th></tr></thead><tbody>${division.rows.map((row) => `<tr${row.place <= 3 ? ` class="ranking-podium ranking-podium--${row.place}"` : ''}><td class="ranking-place">${row.place}</td><td class="ranking-name">${escapeHtml(row.name)}</td><td class="num ranking-rating">${row.rating.toLocaleString('en-US')}</td><td class="num ranking-optional ranking-change${row.change > 0 ? ' is-up' : row.change < 0 ? ' is-down' : ''}">${signed(row.change)}</td><td class="num ranking-optional">${row.matches}</td><td class="num ranking-optional">${row.lastMatch.replaceAll('-', '.')}</td></tr>`).join('')}</tbody></table></div></section>`;
+  }).join('');
+  const through = data.newestMatch.replaceAll('-', '.');
+  const updatedKo = `${through} 매치까지 반영 · 매치 ${data.matchCount}회`;
+  const updatedEn = `Matches through ${through} · ${data.matchCount} matches`;
+  const level2 = String(LOCAL_RULES.levelWeight[2]);
+  const methodKo = `모든 선수는 ${LOCAL_RULES.start}점에서 시작합니다. 매치마다 같은 디비전 선수끼리 매치 퍼센트를 비교해 레이팅이 오르내리며, 강한 상대를 앞설수록 많이 오릅니다. 레벨 2 매치는 ${level2}배로 반영됩니다. 한 디비전에서 ${LOCAL_RULES.minMatches}회 이상 참가하면 등재되고, 2년 동안 참가가 없으면 목록에서 빠집니다. 실격(DQ)은 계산에서 제외됩니다.`;
+  const methodEn = `Everyone starts at ${LOCAL_RULES.start}. At each match, shooters in the same division are compared on match percentage, and beating stronger shooters moves a rating further. Level II matches count ${level2}×. Shooters are listed after ${LOCAL_RULES.minMatches} matches in a division and drop off after two years without one. Disqualifications are left out of the calculation.`;
+  const correctionsKo = '결과 정정이나 이 페이지에서 본인 기록 게시를 희망하지 않을 경우 Regional Director에게 요청 바랍니다.';
+  const correctionsEn = 'For corrections, or if you would rather not have your results shown on this page, please ask the Regional Director.';
+  return `${open}<div class="ranking-intro"><div>${text(copy.title, 'h2')}${text(copy.intro, 'p')}</div><span class="ranking-updated" ${translation(updatedKo, updatedEn)}>${escapeHtml(updatedKo)}</span></div><nav class="ranking-divisions" aria-label="디비전" data-aria-ko="디비전" data-aria-en="Divisions">${chips}</nav>${tables}<aside class="ranking-notes"><div><span class="section-label">HOW IT WORKS</span><p ${translation(methodKo, methodEn)}>${escapeHtml(methodKo)}</p></div><div><span class="section-label">CORRECTIONS</span><p ${translation(correctionsKo, correctionsEn)}>${escapeHtml(correctionsKo)}</p></div></aside></div>`;
+}
+
+export function rankingPage(homepage, snapshot, local = {}) {
   const divisions = snapshot.divisions.filter((division) => division.rows.length);
   const updated = koreaDate(snapshot.fetchedAt);
   const eloRun = snapshot.lastElo ? koreaDate(snapshot.lastElo * 1000) : null;
@@ -223,8 +276,8 @@ export function rankingPage(homepage, snapshot) {
 <section class="ranking wrap" aria-label="랭킹" data-aria-ko="랭킹" data-aria-en="Ranking"><div class="ranking-tabs" role="tablist" aria-label="종목" data-aria-ko="종목" data-aria-en="Discipline"><button type="button" role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true" ${translation('실탄 국제', 'International')}>실탄 국제</button><button type="button" role="tab" id="tab-local" aria-controls="panel-local" aria-selected="false" tabindex="-1" ${translation('실탄 국내', 'Domestic')}>실탄 국내</button><button type="button" role="tab" id="tab-air" aria-controls="panel-air" aria-selected="false" tabindex="-1" ${translation('액션에어', 'Action Air')}>액션에어</button></div>
 <div class="ranking-panel" id="panel-live" role="tabpanel" aria-labelledby="tab-live"><div class="ranking-intro"><div><h2 ${translation('실탄 국제 랭킹', 'International live-fire ranking')}>실탄 국제 랭킹</h2><p ${translation('IPSC 레벨 3 이상의 국제 대회 성적을 취득한 대한민국 선수의 국제 ELO 레이팅입니다.', 'International Elo ratings of Korean shooters with results at IPSC Level III and higher matches.')}>IPSC 레벨 3 이상의 국제 대회 성적을 취득한 대한민국 선수의 국제 ELO 레이팅입니다.</p></div>${updatedKo ? `<span class="ranking-updated" ${translation(updatedKo, updatedEn)}>${escapeHtml(updatedKo)}</span>` : ''}</div>${divisions.length ? `<nav class="ranking-divisions" aria-label="디비전" data-aria-ko="디비전" data-aria-en="Divisions">${chips}</nav>${tables}` : empty}
 <aside class="ranking-notes"><div><span class="section-label">DATA</span><p ${translation('IPSCELO.COM과의 협업을 통해 계산된 레이팅입니다. IPSC 레벨 3 이상의 국제 대회 결과만 반영되며, 한 디비전에서 최소 3회 이상의 유효한 대회 참가 및 성적 기록이 있어야 등재됩니다. 레벨 4 또는 레벨 5 대회에 참가할 경우 즉시 레이팅이 반영됩니다. 한국 선수가 없는 디비전은 표시되지 않습니다.', 'Ratings calculated in collaboration with ipscelo.com. Only IPSC Level III and higher international matches count, and a shooter needs valid results from at least three matches in a division to be listed. A shooter who competes at a Level IV or Level V match is rated right away. Divisions with no Korean shooters are not shown.')}>IPSCELO.COM과의 협업을 통해 계산된 레이팅입니다. IPSC 레벨 3 이상의 국제 대회 결과만 반영되며, 한 디비전에서 최소 3회 이상의 유효한 대회 참가 및 성적 기록이 있어야 등재됩니다. 레벨 4 또는 레벨 5 대회에 참가할 경우 즉시 레이팅이 반영됩니다. 한국 선수가 없는 디비전은 표시되지 않습니다.</p><a class="inline-link" href="https://ipscelo.com/" target="_blank" rel="noopener">ipscelo.com ↗</a></div><div><span class="section-label">CORRECTIONS</span><p ${translation('이름·결과 정정은 matchresults@ipscelo.com 으로 문의. 이 페이지에서 본인 기록 게시를 희망하지 않을 경우 Regional Director에게 요청 바랍니다.', 'For corrections to a name or result, contact matchresults@ipscelo.com. If you would rather not have your results shown on this page, please ask the Regional Director.')}>이름·결과 정정은 matchresults@ipscelo.com 으로 문의. 이 페이지에서 본인 기록 게시를 희망하지 않을 경우 Regional Director에게 요청 바랍니다.</p><a class="inline-link" href="mailto:matchresults@ipscelo.com">matchresults@ipscelo.com ↗</a></div></aside></div>
-<div class="ranking-panel" id="panel-local" role="tabpanel" aria-labelledby="tab-local"><div class="ranking-soon"><span class="section-label">COMING SOON</span><h2 ${translation('실탄 국내 랭킹을 준비하고 있습니다.', 'The domestic live-fire ranking is on its way.')}>실탄 국내 랭킹을 준비하고 있습니다.</h2><p ${translation('국내 공식 실탄 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.', 'KRPSA will publish its own rating here, based on the results of official live-fire matches in Korea. The more local matches you shoot, the more your ranking builds.')}>국내 공식 실탄 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.</p></div></div>
-<div class="ranking-panel" id="panel-air" role="tabpanel" aria-labelledby="tab-air"><div class="ranking-soon"><span class="section-label">COMING SOON</span><h2 ${translation('액션에어 랭킹을 준비하고 있습니다.', 'The Action Air ranking is on its way.')}>액션에어 랭킹을 준비하고 있습니다.</h2><p ${translation('KRPSA 공식 액션에어 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.', 'KRPSA will publish its own rating here, based on the results of official KRPSA Action Air matches. The more local matches you shoot, the more your ranking builds.')}>KRPSA 공식 액션에어 매치 결과로 KRPSA 자체 레이팅을 이곳에 공개할 예정입니다. 국내 매치에 꾸준히 참가할수록 순위가 쌓입니다.</p></div></div></section>`,
+${localPanel('local', local.live)}
+${localPanel('air', local.air)}</section>`,
   });
 }
 
@@ -262,7 +315,8 @@ export async function buildSite(root = ROOT) {
   const list = listPage(homepage, announcements);
   const details = announcements.map((announcement) => [announcement.slug, detailPage(homepage, announcement, announcements)]);
   const ranking = await loadRanking(root);
-  const rankingHtml = rankingPage(homepage, ranking);
+  const local = await readLocalRatings(path.join(root, 'data', 'local'));
+  const rankingHtml = rankingPage(homepage, ranking, local);
   const versions = await assetVersions(root);
   const stamp = (html) => versionAssets(html, versions);
   const dist = path.join(root, 'dist');

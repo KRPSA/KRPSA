@@ -27,6 +27,9 @@
 .ranking-place{width:56px;font-weight:700;font-variant-numeric:tabular-nums;color:#1c3558}
 .ranking-name{font-weight:600;white-space:normal}
 .ranking-rating{font-weight:700;color:#14243a}
+.ranking-change{color:#6b7888}
+.ranking-change.is-up{color:#1d7a46}
+.ranking-change.is-down{color:#b3261e}
 .ranking-podium .ranking-place{color:var(--red)}
 .ranking-podium--1{background:#f7f9fb}
 .ranking-link{text-align:right;width:90px}
