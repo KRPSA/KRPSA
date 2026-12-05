@@ -10,6 +10,8 @@ import { readFile } from 'node:fs/promises';
 export const IPSCELO = 'https://ipscelo.com';
 export const KOREA_REGION_FILTER = 57;
 export const PREVIOUS_URL = 'https://ipsckorea.co.kr/data/ipscelo-korea.json';
+// Bumped when the snapshot gains fields, so an older live copy is refetched once.
+export const SNAPSHOT_VERSION = 2;
 const USER_AGENT = 'ipsckorea.co.kr ranking (+https://ipsckorea.co.kr/ranking/)';
 
 // Handgun divisions as listed by /api/divisions (matchtypeid 1), in the
@@ -50,6 +52,8 @@ export function normalizeRanking(division, response) {
       lastName: row['shooters.lastname'],
       rating: row.display_rating,
       matches: row.num_contests,
+      // ipscelo's own rating change at the shooter's latest match, copied as is.
+      change: row.last_change ?? null,
       shooterId: row['shooters.id'],
     }));
   for (const row of normalized) validateRow(row, division.name);
@@ -60,6 +64,7 @@ export function normalizeRanking(division, response) {
 function validateRow(row, label) {
   const ok = positiveInteger(row.place) && positiveInteger(row.worldRank) && positiveInteger(row.shooterId)
     && Number.isInteger(row.rating) && Number.isInteger(row.matches) && row.matches >= 0
+    && (row.change === undefined || row.change === null || Number.isInteger(row.change))
     && shortText(row.firstName) && typeof row.lastName === 'string' && row.lastName.length <= 80;
   if (!ok) throw new Error(`ipscelo ${label}: unexpected row ${JSON.stringify(row).slice(0, 200)}`);
 }
@@ -116,7 +121,7 @@ export async function refreshRanking({ fetchImpl = fetch, fallback, previousUrl 
   } catch (error) {
     return { snapshot: keep, how: `kept previous ranking (statistics unavailable: ${error.message})` };
   }
-  if (previous && lastElo !== null && previous.lastElo === lastElo) {
+  if (previous && lastElo !== null && previous.lastElo === lastElo && previous.version === SNAPSHOT_VERSION) {
     return { snapshot: previous, how: 'unchanged since the last ipscelo Elo run' };
   }
   try {
@@ -125,7 +130,7 @@ export async function refreshRanking({ fetchImpl = fetch, fallback, previousUrl 
       const url = `${IPSCELO}/api/elorankings?divisionid=${division.id}&rfilter=${KOREA_REGION_FILTER}`;
       divisions.push(normalizeRanking(division, await getJson(fetchImpl, url)));
     }
-    const snapshot = { source: `${IPSCELO}/`, lastElo, fetchedAt: now().toISOString(), divisions };
+    const snapshot = { version: SNAPSHOT_VERSION, source: `${IPSCELO}/`, lastElo, fetchedAt: now().toISOString(), divisions };
     return { snapshot: validateSnapshot(snapshot), how: `fetched ${divisions.length} divisions` };
   } catch (error) {
     return { snapshot: keep, how: `kept previous ranking (rankings unavailable: ${error.message})` };

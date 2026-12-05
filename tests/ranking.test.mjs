@@ -4,11 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { buildSite, LATEST_END, LATEST_START, rankingPage } from '../scripts/build.mjs';
-import { findLastElo, HANDGUN_DIVISIONS, normalizeRanking, refreshRanking, validateSnapshot } from '../scripts/ipscelo.mjs';
+import { findLastElo, HANDGUN_DIVISIONS, normalizeRanking, refreshRanking, SNAPSHOT_VERSION, validateSnapshot } from '../scripts/ipscelo.mjs';
 
 // Two rows in the exact shape /api/elorankings returned on 2026-12-04 (trimmed).
 const apiRow = (overrides) => ({
-  id: 1, divisionid: 4, rank: 1978, num_contests: 3, display_rating: 1639, calcrank: 1,
+  id: 1, divisionid: 4, rank: 1978, num_contests: 3, display_rating: 1639, max_rating: 1639, last_change: 83, calcrank: 1,
   'shooters.id': 39073, 'shooters.firstname': 'Seunghwan', 'shooters.lastname': 'Oh',
   'shooters.profile_text': 'Swan', 'shooters.ig': 'https://www.instagram.com/x',
   'regions.regionalpha3': 'KOR', 'categories.name': 'Overall', ...overrides,
@@ -22,7 +22,10 @@ const production = HANDGUN_DIVISIONS.find((division) => division.id === 4);
 test('normalizes an ipscelo ranking to the agreed fields only, sorted by Korean place', () => {
   const division = normalizeRanking(production, apiResponse);
   assert.deepEqual(division.rows.map((row) => row.place), [1, 2]);
-  assert.deepEqual(Object.keys(division.rows[0]).sort(), ['firstName', 'lastName', 'matches', 'place', 'rating', 'shooterId', 'worldRank']);
+  assert.deepEqual(Object.keys(division.rows[0]).sort(), ['change', 'firstName', 'lastName', 'matches', 'place', 'rating', 'shooterId', 'worldRank']);
+  assert.equal(division.rows[1].change, 83);
+  assert.equal(normalizeRanking(production, { rows: [apiRow({ last_change: null })] }).rows[0].change, null);
+  assert.throws(() => normalizeRanking(production, { rows: [apiRow({ last_change: 'x' })] }), /unexpected row/);
   assert.equal(division.rows[1].firstName, 'Kim');
   assert.throws(() => normalizeRanking(production, { rows: [apiRow({ calcrank: 'x' })] }), /unexpected row/);
   assert.throws(() => normalizeRanking(production, {}), /no rows/);
@@ -48,11 +51,22 @@ const previousUrl = 'https://example.test/data/ipscelo-korea.json';
 const fallback = { source: 'x', lastElo: null, divisions: [] };
 
 test('reuses the live copy and makes no ranking requests when the Elo run is unchanged', async () => {
-  const previous = validateSnapshot({ lastElo: 100, fetchedAt: '2026-12-01T00:00:00Z', divisions: [normalizeRanking(production, apiResponse)] });
+  const previous = validateSnapshot({ version: SNAPSHOT_VERSION, lastElo: 100, fetchedAt: '2026-12-01T00:00:00Z', divisions: [normalizeRanking(production, apiResponse)] });
   const calls = [];
   const result = await refreshRanking({ fetchImpl: fakeFetch({ [previousUrl]: previous, [statsUrl]: { ipscelo_last_elo: 100 } }, calls), fallback, previousUrl });
   assert.equal(result.snapshot, previous);
   assert.deepEqual(calls, [previousUrl, statsUrl]);
+});
+
+test('refetches once when the live copy predates the current snapshot format', async () => {
+  const previous = { lastElo: 100, fetchedAt: '2026-12-01T00:00:00Z', divisions: [] };
+  const routes = { [previousUrl]: previous, [statsUrl]: { ipscelo_last_elo: 100 } };
+  for (const division of HANDGUN_DIVISIONS) routes[`https://ipscelo.com/api/elorankings?divisionid=${division.id}&rfilter=57`] = division.id === 4 ? apiResponse : { total: 0, rows: [] };
+  const calls = [];
+  const result = await refreshRanking({ fetchImpl: fakeFetch(routes, calls), fallback, previousUrl });
+  assert.equal(calls.filter((url) => url.includes('elorankings')).length, HANDGUN_DIVISIONS.length);
+  assert.equal(result.snapshot.version, SNAPSHOT_VERSION);
+  assert.equal(result.snapshot.divisions.find((division) => division.id === 4).rows[0].change, 83);
 });
 
 test('fetches every handgun division with the Korea filter after a new Elo run', async () => {
