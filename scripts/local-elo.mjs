@@ -22,6 +22,8 @@
 // - The same person is followed across matches by shooter_id and by name: rows
 //   that share either one are one shooter, which joins name spellings under one
 //   member number and a mistyped member number under one name.
+// - Shooters named in hidden.txt (by shooter_id) are rated as usual but left
+//   out of the published tables.
 import { readFile } from 'node:fs/promises';
 
 export const LOCAL_DISCIPLINES = [
@@ -122,13 +124,13 @@ function identities(rows) {
       if (id !== name) parent.set(id, name);
     }
   }
-  return (row) => find(nameKey(row.name));
+  return { of: (row) => find(nameKey(row.name)), ofId: (id) => find(`id:${id}`) };
 }
 const expected = (rating, other) => 1 / (1 + 10 ** ((other - rating) / 400));
 const actual = (percent, other) => Math.min(1, Math.max(0, 0.5 + (percent - other) / (2 * RULES.marginPoints)));
 const DAY = 86_400_000;
 
-export function rateDiscipline(rows, { listAtLevel = null } = {}) {
+export function rateDiscipline(rows, { listAtLevel = null, hidden = [] } = {}) {
   const matches = new Map();
   for (const row of rows) {
     const key = `${row.date}\u0000${row.match}`;
@@ -138,7 +140,8 @@ export function rateDiscipline(rows, { listAtLevel = null } = {}) {
     match.rows.push(row);
   }
   const ordered = [...matches.values()].sort((left, right) => left.date.localeCompare(right.date) || left.match.localeCompare(right.match));
-  const identity = identities(rows);
+  const { of: identity, ofId } = identities(rows);
+  const hiddenIds = new Set(hidden.map(ofId));
   const divisions = new Map();
   for (const match of ordered) {
     const byDivision = new Map();
@@ -158,7 +161,7 @@ export function rateDiscipline(rows, { listAtLevel = null } = {}) {
       const shooters = divisions.get(divisionName);
       const rated = [...entrants].filter(([, row]) => !row.dq);
       for (const [id, row] of entrants) {
-        const shooter = shooters.get(id) ?? { name: row.name, region: '', rating: RULES.start, matches: 0, last: null, change: 0, topLevel: 0 };
+        const shooter = shooters.get(id) ?? { name: row.name, hidden: hiddenIds.has(id), region: '', rating: RULES.start, matches: 0, last: null, change: 0, topLevel: 0 };
         shooter.name = row.name;
         if (row.region) shooter.region = row.region;
         shooters.set(id, shooter);
@@ -187,7 +190,7 @@ export function rateDiscipline(rows, { listAtLevel = null } = {}) {
   }
   const newest = ordered.at(-1)?.date ?? null;
   const cutoff = newest ? Date.parse(`${newest}T00:00:00Z`) - RULES.inactiveDays * DAY : 0;
-  const home = (shooter) => !shooter.region || shooter.region === RULES.homeRegion;
+  const home = (shooter) => !shooter.hidden && (!shooter.region || shooter.region === RULES.homeRegion);
   const qualifies = (shooter) => shooter.matches >= RULES.minMatches || (listAtLevel !== null && shooter.topLevel >= listAtLevel);
   const result = [];
   for (const [name, shooters] of divisions) {
@@ -213,13 +216,19 @@ export function rateDiscipline(rows, { listAtLevel = null } = {}) {
   return { matchCount: ordered.length, newestMatch: newest, divisions: result };
 }
 
+// hidden.txt: one shooter_id per line; # starts a comment.
+export const readHidden = (text) => text.split(/\r?\n/).map((line) => line.replace(/#.*/, '').trim()).filter(Boolean);
+
 export async function readLocalRatings(directory) {
   const ratings = {};
+  let hidden = [];
+  try { hidden = readHidden(await readFile(`${directory}/hidden.txt`, 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
   for (const discipline of LOCAL_DISCIPLINES) {
     let text = '';
     try { text = await readFile(`${directory}/${discipline.file}`, 'utf8'); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
-    ratings[discipline.key] = { ...rateDiscipline(readResults(text, discipline.file), discipline), listAtLevel: discipline.listAtLevel };
+    ratings[discipline.key] = { ...rateDiscipline(readResults(text, discipline.file), { ...discipline, hidden }), listAtLevel: discipline.listAtLevel };
   }
   return ratings;
 }

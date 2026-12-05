@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rankingPage } from '../scripts/build.mjs';
-import { parseCsv, rateDiscipline, readResults, RULES } from '../scripts/local-elo.mjs';
+import { parseCsv, rateDiscipline, readHidden, readResults, RULES } from '../scripts/local-elo.mjs';
 
 const HEADER = 'date,match,level,division,shooter_id,name,percent,dq';
 const csv = (...lines) => [HEADER, ...lines].join('\n');
@@ -132,4 +132,16 @@ test('visiting shooters are rated as opponents but only KOR or blank regions are
   assert.deepEqual(open.rows.map((row) => row.name), ['Alpha', 'Bravo']);
   assert.equal(open.pending, 1, 'Charlie waits for a second match; Delta is not counted');
   assert.throws(() => readResults(withRegion('2026-01-10,M,1,Open,,A,90,,Korea')), /region must be a 3-letter code/);
+});
+
+test('hidden shooters still move other ratings but are left out of the table', () => {
+  const rows = readResults(csv(
+    '2026-01-10,M1,1,Open,aa,Alpha,100,', '2026-01-10,M1,1,Open,bb,Bravo,90,', '2026-01-10,M1,1,Open,,Charlie,60,',
+    '2026-02-10,M2,1,Open,aa,Alpha,100,', '2026-02-10,M2,1,Open,,Bravo,90,', '2026-02-10,M2,1,Open,,Charlie,60,',
+  ));
+  const all = rateDiscipline(rows).divisions[0].rows;
+  const hidden = rateDiscipline(rows, { hidden: readHidden('# comment\nbb  # Bravo\n\n') }).divisions[0].rows;
+  assert.deepEqual(hidden.map((row) => [row.place, row.name]), [[1, 'Alpha'], [2, 'Charlie']]);
+  assert.equal(hidden[0].rating, all[0].rating, 'ratings are the same with or without hiding');
+  assert.equal(rateDiscipline(rows, { hidden: ['bb'] }).divisions[0].pending, 0);
 });
