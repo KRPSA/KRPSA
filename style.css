@@ -3595,13 +3595,22 @@ html[lang="en"] .latest-announcements-heading h2 {
 .training-intro-head {
   display: flex;
   align-items: baseline;
-  gap: 22px;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-bottom: 24px;
+}
+/* The catch line: big enough to stop someone scrolling past. */
+.training-intro--start .training-intro-label {
+  color: #174e81;
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1;
 }
 .training-intro-head p {
   margin: 0;
   color: #3a5772;
-  font-size: 15px;
+  font-size: 16px;
 }
 .start-cards {
   display: grid;
@@ -3663,8 +3672,12 @@ html[lang="en"] .latest-announcements-heading h2 {
   .training-intro-head {
     display: block;
   }
+  .training-intro--start .training-intro-label {
+    margin-bottom: 0;
+    font-size: 40px;
+  }
   .training-intro-head p {
-    margin-top: 10px;
+    margin-top: 12px;
   }
   .start-cards {
     grid-template-columns: 1fr;
