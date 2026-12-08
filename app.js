@@ -152,8 +152,13 @@ Object.assign(english, {
     'Your first experience.<br><span class="muted">Your next level.</span>',
   trainingBody:
     "An Action Air introduction.<br>Three MISIA handgun courses.<br>Find the next step for your experience.",
+  startHereLead:
+    "New here? Read the theory course first, then try it yourself in the Action Air starter course.",
+  theoryCourseTitle: "IPSC Introductory Theory Course",
+  theoryCourseBody: "The basic theory to learn before you start IPSC.",
+  theoryCourseCta: "Read the theory course (Korean) ↗",
   airTrainingBody:
-    "Discover practical shooting with airsoft. An introductory experience for those taking their first step.",
+    "Discover practical shooting with airsoft. An introductory course for those taking their first step.",
   airTrainingCta: "Ask about getting started ↗",
   safetyStage: "A foundation in safety",
   safetyCourseBody:
