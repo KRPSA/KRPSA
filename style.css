@@ -3593,24 +3593,30 @@ html[lang="en"] .latest-announcements-heading h2 {
   border-left: 0;
 }
 .training-intro-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px 28px;
   margin-bottom: 24px;
 }
-/* The catch line: big enough to stop someone scrolling past. */
+/* START HERE is a badge that marks the spot; the line under it is the heading. */
 .training-intro--start .training-intro-label {
-  color: #174e81;
-  font-size: 56px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #174e81;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
   line-height: 1;
 }
 .training-intro-head p {
   margin: 0;
-  color: #3a5772;
-  font-size: 16px;
+  color: #102f4d;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.35;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 .start-cards {
   display: grid;
@@ -3669,15 +3675,12 @@ html[lang="en"] .latest-announcements-heading h2 {
   .training-intro--start {
     padding: 22px;
   }
-  .training-intro-head {
-    display: block;
-  }
   .training-intro--start .training-intro-label {
-    margin-bottom: 0;
-    font-size: 40px;
+    margin-bottom: 12px;
+    font-size: 12px;
   }
   .training-intro-head p {
-    margin-top: 12px;
+    font-size: 21px;
   }
   .start-cards {
     grid-template-columns: 1fr;
