@@ -336,8 +336,9 @@ export async function buildSite(root = ROOT) {
   await mkdir(path.join(dist, 'ranking'), { recursive: true });
   await mkdir(path.join(dist, 'data'), { recursive: true });
   await Promise.all(['assets', 'style.css', 'announcements.css', 'app.js', 'reel.js'].map((name) => cp(path.join(root, name), path.join(dist, name), { recursive: true })));
-  for (const name of ['ranking.css', 'ranking.js']) {
-    try { await cp(path.join(root, name), path.join(dist, name)); }
+  // theory/ is the online theory course, built elsewhere and published as is.
+  for (const name of ['ranking.css', 'ranking.js', 'theory']) {
+    try { await cp(path.join(root, name), path.join(dist, name), { recursive: true }); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   // Preserve a custom GitHub Pages domain and other existing public metadata.

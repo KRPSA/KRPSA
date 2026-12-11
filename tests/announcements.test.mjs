@@ -207,6 +207,18 @@ test('full build creates latest three, complete archive, detail pages and correc
   assert.ok(!deployedFiles.includes('private.txt'));
   assert.ok(deployedFiles.includes('.nojekyll'));
   assert.ok(deployedFiles.includes('reel.js'));
+  assert.ok(!deployedFiles.includes('theory'), 'no theory/ folder, nothing published');
+});
+
+test('the theory course folder is published unchanged under theory/', async (t) => {
+  const root = await fixture(t);
+  await mkdir(path.join(root, 'theory'));
+  const page = '<!doctype html><link rel="stylesheet" href="style.css"><p>이론</p>';
+  await writeFile(path.join(root, 'theory', 'index.html'), page);
+  await writeFile(path.join(root, 'theory', 'slides.pdf'), 'pdf');
+  const result = await buildSite(root);
+  assert.equal(await readFile(path.join(result.dist, 'theory', 'index.html'), 'utf8'), page);
+  assert.equal(await readFile(path.join(result.dist, 'theory', 'slides.pdf'), 'utf8'), 'pdf');
 });
 
 test('bilingual posts keep one route per notice, translated metadata and an accessible locale switch contract', async (t) => {
